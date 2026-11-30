@@ -1,1 +1,74 @@
 # canine-os
+# CANINEos
+
+A free, single-file web app for planning and tracking homemade dog food. Open it on your phone, add it to your Home Screen, and it works like a regular app. No account, no server, no ads.
+
+> **Important:** CANINEos is an informational and organizational tool. It is **not veterinary advice**. Always consult a licensed veterinarian before starting or changing a homemade diet. See [Disclaimer](#disclaimer).
+
+## What it does
+
+- **Feeding schedule** – a rotating AM/PM meal plan on the Home screen with one-tap "Mark Fed".
+- **Dog profile** – name, photo, weight, and life stage; calculates daily calories and portions.
+- **Allergies and food preferences** – tick foods your dog loves or skips, and add your own foods (checked against a safe / limit / avoid list). Allergies and skipped foods are kept out of the feeding schedule.
+- **Nutrition and meal plan** – AAFCO-based targets, ingredient swaps, amount adjustments, and a calendar view.
+- **Dog walk tracker** – GPS walks with a street map of the route, plus a link you can send your dog walker so they can log a walk from their phone.
+- **Health and utilities** – weight log, symptoms, freezer inventory, recipe box, safe-food reference.
+- **Multiple dogs** – each dog gets their own profile, log, walks, and settings.
+- **Backup** – export and import your data.
+
+## How to use it
+
+Open the app link in **Safari** (iPhone/iPad) or **Chrome** (Android/desktop):
+
+```
+https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/
+```
+
+1. Agree to the terms on the first screen.
+2. Enter your dog's name on Home.
+3. Tap the gear icon (top right), open **Dog Profile**, and enter your dog's weight and life stage.
+4. Your feeding schedule appears on Home.
+
+### Install it like an app
+
+- **iPhone / iPad:** open the page in Safari → tap **Share** → **Add to Home Screen** → **Add**.
+- **Android:** open in Chrome → ⋮ menu → **Install app** or **Add to Home screen**.
+- **Desktop (Chrome/Edge):** click the install icon in the address bar.
+
+## Your data and privacy
+
+- Everything is stored **on your own device**, in your browser. There is no account and no server.
+- Clearing your browser data deletes it, so use **Utilities → Export / Import Data** to back up regularly.
+- Data stays in the browser it was entered in. A Home Screen icon added from a different browser starts empty, so export first and import there.
+- Street maps load from OpenStreetMap when you view a walk, so the map provider can see the general area being displayed.
+- The optional USDA food-data lookup uses a free API key that you enter yourself.
+
+## Dog walker link
+
+From the Walks page, create a walker link and send it to your walker. They open it, agree to the terms, track the walk, and send the result back as a link that you confirm to import. This works without a server, so it is **not real-time**: you see the walk after they send it back.
+
+## Known limitations
+
+- GPS tracking can pause when the phone screen locks. Keep the screen on during a walk.
+- Maps need an internet connection. Without one, the route is drawn as a simple line.
+- Nutrient values are estimates and may not match your exact ingredients.
+- Google Maps links accept a limited number of route points, and Apple Maps links show start to end only.
+
+## Hosting your own copy (GitHub Pages)
+
+1. Create a repository and upload `canineos.html` (rename it to `index.html` if you want a shorter link).
+2. Go to **Settings → Pages**, set the source to the main branch, and save.
+3. After a minute or two, your app is live at `https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/`.
+4. To update, upload the new file over the old one. GitHub can take a minute or two to republish.
+
+## Disclaimer
+
+CANINEos is provided as-is for informational purposes only.
+
+- **Not veterinary advice.** Nothing in the app, including meal plans, nutrient targets, calorie and portion estimates, food-safety lists, and the Meal Plan Advisor, is veterinary, medical, or nutritional advice, or a diagnosis or prescription for any animal.
+- **Talk to your vet.** Consult a licensed veterinarian before starting, changing, or continuing a homemade diet, especially for puppies, seniors, pregnant or nursing dogs, and dogs with health conditions or allergies. In an emergency, call your vet or an emergency clinic right away.
+- **Estimates can be wrong.** AAFCO and NRC figures are general guidelines. The app cannot confirm that any diet is complete and balanced for your dog.
+- **Walks and GPS.** Location accuracy is not guaranteed. You and anyone you share a walker link with are responsible for safety during walks.
+- **No liability.** To the fullest extent permitted by law, the creator of CANINEos is not responsible or liable for any illness, injury, death, loss, or damage to any pet or person arising from use of, or reliance on, this app. You use CANINEos at your own risk.
+
+This notice is general and is not legal advice. If you distribute the app publicly, consider having an attorney review it.
