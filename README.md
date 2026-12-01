@@ -1,4 +1,3 @@
-# canine-os
 # CANINEos
 
 A free, single-file web app for planning and tracking homemade dog food. Open it on your phone, add it to your Home Screen, and it works like a regular app. No account, no server, no ads.
@@ -12,6 +11,9 @@ A free, single-file web app for planning and tracking homemade dog food. Open it
 - **Allergies and food preferences** – tick foods your dog loves or skips, and add your own foods (checked against a safe / limit / avoid list). Allergies and skipped foods are kept out of the feeding schedule.
 - **Nutrition and meal plan** – AAFCO-based targets, ingredient swaps, amount adjustments, and a calendar view.
 - **Dog walk tracker** – GPS walks with a street map of the route, plus a link you can send your dog walker so they can log a walk from their phone.
+- **Dog profile details** – breed (picked on a spinning wheel) and date of birth, with age shown on Home.
+- **Medication log** – record each medication, dose, and the date and time every dose was given; copy the log for your vet.
+- **Vaccine records** – date given and next due date, with Home reminders and calendar alerts.
 - **Health and utilities** – weight log, symptoms, freezer inventory, recipe box, safe-food reference.
 - **Multiple dogs** – each dog gets their own profile, log, walks, and settings.
 - **Backup** – export and import your data.
@@ -50,6 +52,7 @@ From the Walks page, create a walker link and send it to your walker. They open 
 ## Known limitations
 
 - GPS tracking can pause when the phone screen locks. Keep the screen on during a walk.
+- Reminders (medications and vaccines) show inside the app only. For alerts that reach your phone when the app is closed, add vaccine due dates to your calendar from the Vaccines card.
 - Maps need an internet connection. Without one, the route is drawn as a simple line.
 - Nutrient values are estimates and may not match your exact ingredients.
 - Google Maps links accept a limited number of route points, and Apple Maps links show start to end only.
