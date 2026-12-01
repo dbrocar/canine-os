@@ -7,11 +7,11 @@ A free, single-file web app for planning and tracking homemade dog food. Open it
 ## What it does
 
 - **Feeding schedule** – a rotating AM/PM meal plan on the Home screen with one-tap "Mark Fed".
-- **Dog profile** – name, photo, weight, and life stage; calculates daily calories and portions.
+- **Dog profile** – name, photo, weight, life stage, breed (picked on a spinning wheel), and date of birth; calculates daily calories and portions and shows age on Home.
 - **Allergies and food preferences** – tick foods your dog loves or skips, and add your own foods (checked against a safe / limit / avoid list). Allergies and skipped foods are kept out of the feeding schedule.
 - **Nutrition and meal plan** – AAFCO-based targets, ingredient swaps, amount adjustments, and a calendar view.
+- **Treats and extras** – tap **Add a treat** on Home to log a store-bought treat (enter the calories from the bag), a homemade treat from the Recipe Box, or any extra food. Everything counts toward a daily treat budget of about 10% of calories.
 - **Dog walk tracker** – GPS walks with a street map of the route, plus a link you can send your dog walker so they can log a walk from their phone.
-- **Dog profile details** – breed (picked on a spinning wheel) and date of birth, with age shown on Home.
 - **Medication log** – record each medication, dose, and the date and time every dose was given; copy the log for your vet.
 - **Vaccine records** – date given and next due date, with Home reminders and calendar alerts.
 - **Health and utilities** – weight log, symptoms, freezer inventory, recipe box, safe-food reference.
@@ -29,7 +29,8 @@ https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/
 1. Agree to the terms on the first screen.
 2. Enter your dog's name on Home.
 3. Tap the gear icon (top right), open **Dog Profile**, and enter your dog's weight and life stage.
-4. Your feeding schedule appears on Home.
+4. Optionally add your dog's breed and date of birth in the same place.
+5. Your feeding schedule appears on Home.
 
 ### Install it like an app
 
@@ -62,7 +63,7 @@ From the Walks page, create a walker link and send it to your walker. They open 
 1. Create a repository and upload `canineos.html` (rename it to `index.html` if you want a shorter link).
 2. Go to **Settings → Pages**, set the source to the main branch, and save.
 3. After a minute or two, your app is live at `https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/`.
-4. To update, upload the new file over the old one. GitHub can take a minute or two to republish.
+4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.101) shows which version you are running.
 
 ## Disclaimer
 
