@@ -63,7 +63,7 @@ From the Walks page, create a walker link and send it to your walker. They open 
 1. Create a repository and upload `canineos.html` (rename it to `index.html` if you want a shorter link).
 2. Go to **Settings → Pages**, set the source to the main branch, and save.
 3. After a minute or two, your app is live at `https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/`.
-4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.104) shows which version you are running.
+4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.105) shows which version you are running.
 
 ## Disclaimer
 
