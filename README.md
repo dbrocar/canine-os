@@ -16,7 +16,7 @@ A free, single-file web app for planning and tracking homemade dog food. Open it
 - **Vaccine records** – date given and next due date, with Home reminders and calendar alerts.
 - **Health and utilities** – weight log, symptoms, freezer inventory, recipe box, safe-food reference.
 - **Multiple dogs** – each dog gets their own profile, log, walks, and settings.
-- **Backup** – export and import your data.
+- **Backup** – export your data to a file, and restore it later by choosing that file.
 
 ## How to use it
 
@@ -63,7 +63,7 @@ From the Walks page, create a walker link and send it to your walker. They open 
 1. Create a repository and upload `canineos.html` (rename it to `index.html` if you want a shorter link).
 2. Go to **Settings → Pages**, set the source to the main branch, and save.
 3. After a minute or two, your app is live at `https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/`.
-4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.101) shows which version you are running.
+4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.102) shows which version you are running.
 
 ## Disclaimer
 
