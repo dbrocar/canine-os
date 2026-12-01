@@ -12,8 +12,8 @@ A free, single-file web app for planning and tracking homemade dog food. Open it
 - **Nutrition and meal plan** – AAFCO-based targets, ingredient swaps, amount adjustments, and a calendar view.
 - **Treats and extras** – tap **Add a treat** on Home to log a store-bought treat (enter the calories from the bag), a homemade treat from the Recipe Box, or any extra food. Everything counts toward a daily treat budget of about 10% of calories.
 - **Dog walk tracker** – GPS walks with a street map of the route, plus a link you can send your dog walker so they can log a walk from their phone.
-- **Medication log** – record each medication, dose, and the date and time every dose was given; copy the log for your vet.
-- **Vaccine records** – date given and next due date, with Home reminders and calendar alerts.
+- **Medication log** – record each medication, dose, and the date and time every dose was given; copy the log for your vet, and create calendar reminders for doses.
+- **Vaccine records** – date given and next due date, with Home reminders and calendar alerts (30 days and 7 days before, and the morning of).
 - **Health and utilities** – weight log, symptoms, freezer inventory, recipe box, safe-food reference.
 - **Multiple dogs** – each dog gets their own profile, log, walks, and settings.
 - **Backup** – export your data to a file, and restore it later by choosing that file.
@@ -53,7 +53,7 @@ From the Walks page, create a walker link and send it to your walker. They open 
 ## Known limitations
 
 - GPS tracking can pause when the phone screen locks. Keep the screen on during a walk.
-- Reminders (medications and vaccines) show inside the app only. For alerts that reach your phone when the app is closed, add vaccine due dates to your calendar from the Vaccines card.
+- The app itself can't send notifications when it is closed. For phone alerts, use **Calendar reminders** (medications) and **Add to calendar** (vaccines), which create a calendar file you open in Apple Calendar, Google Calendar, or Outlook. Those events don't update by themselves: if you change a schedule, create the file again, and delete any old events you no longer want.
 - Maps need an internet connection. Without one, the route is drawn as a simple line.
 - Nutrient values are estimates and may not match your exact ingredients.
 - Google Maps links accept a limited number of route points, and Apple Maps links show start to end only.
@@ -63,7 +63,7 @@ From the Walks page, create a walker link and send it to your walker. They open 
 1. Create a repository and upload `canineos.html` (rename it to `index.html` if you want a shorter link).
 2. Go to **Settings → Pages**, set the source to the main branch, and save.
 3. After a minute or two, your app is live at `https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/`.
-4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.102) shows which version you are running.
+4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.103) shows which version you are running.
 
 ## Disclaimer
 
