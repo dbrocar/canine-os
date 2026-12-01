@@ -18,6 +18,17 @@ A free, single-file web app for planning and tracking homemade dog food. Open it
 - **Multiple dogs** – each dog gets their own profile, log, walks, and settings.
 - **Backup** – export your data to a file, and restore it later by choosing that file.
 
+## Finding your way around
+
+A bar at the bottom has four sections:
+
+- **Today** – feeding, treats, medications, vaccine alerts, and walks (small tabs: Today / Walks).
+- **Health** – medication log, vaccine records, weight, and symptoms.
+- **Plan** – feeding schedule, meal plan and targets, and nutrition (small tabs: Schedule / Meal Plan / Nutrition).
+- **More** – dog profile, allergies and food preferences, tools and backup, and the guide (small tabs: Profile & Settings / Tools & Backup / Guide).
+
+The gear icon at the top right also opens More.
+
 ## How to use it
 
 Open the app link in **Safari** (iPhone/iPad) or **Chrome** (Android/desktop):
@@ -41,7 +52,7 @@ https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/
 ## Your data and privacy
 
 - Everything is stored **on your own device**, in your browser. There is no account and no server.
-- Clearing your browser data deletes it, so use **Utilities → Export / Import Data** to back up regularly.
+- Clearing your browser data deletes it, so use **More → Tools & Backup → Export / Import Data** to back up regularly.
 - Data stays in the browser it was entered in. A Home Screen icon added from a different browser starts empty, so export first and import there.
 - Street maps load from OpenStreetMap when you view a walk, so the map provider can see the general area being displayed.
 - The optional USDA food-data lookup uses a free API key that you enter yourself.
@@ -63,7 +74,7 @@ From the Walks page, create a walker link and send it to your walker. They open 
 1. Create a repository and upload `canineos.html` (rename it to `index.html` if you want a shorter link).
 2. Go to **Settings → Pages**, set the source to the main branch, and save.
 3. After a minute or two, your app is live at `https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/`.
-4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.105) shows which version you are running.
+4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.106) shows which version you are running.
 
 ## Disclaimer
 
