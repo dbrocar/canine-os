@@ -641,7 +641,7 @@ body{background:linear-gradient(180deg,#0a0f1a,#0d1526);background-attachment:fi
   <div class="header-top" style="padding-bottom:12px">
     <button class="back-home-btn" id="backHomeBtn" onclick="showTab('home')" style="visibility:hidden">&#8592; Home</button>
     <div style="flex:1;min-width:0;text-align:center">
-      <div class="app-title">CANINE<span style="color:#e8eef7">os</span> <span class="version-tag">v.102</span></div>
+      <div class="app-title">CANINE<span style="color:#e8eef7">os</span> <span class="version-tag">v.103</span></div>
       <div class="app-tagline">Precision Feeding, Automated</div>
     </div>
     <button class="back-home-spacer gear-btn" id="backHomeSpacer" onclick="showTab('settings')" aria-label="Settings"></button>
@@ -3330,6 +3330,23 @@ function symptomDotColor(k,v){
 }
 
 // ── HEALTH & WEIGHT PAGE ──────────────────────────────────────────────────────
+// ── CALENDAR FILES (.ics): opens in Apple Calendar, Google Calendar, Outlook… ──
+function icsUtc(t){ return new Date(t).toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""); }
+function icsDeliver(txt,filename,shareTitle){
+  try{
+    var file=new File([txt],filename,{type:"text/calendar"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file],title:shareTitle}).catch(function(){}); return; }
+  }catch(e){}
+  try{
+    var blob=new Blob([txt],{type:"text/calendar"}), a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} },4000);
+  }catch(e){ dlgInfo("Couldn't create the file","Your browser blocked the download. Add the reminders to your calendar by hand."); }
+}
+function icsHowTo(){
+  return '<div class="usda-key-hint" style="margin-top:10px">After you tap the button, choose <b>Calendar</b> (or your calendar app) in the share sheet. If a file downloads instead, open it from Files or Downloads and tap <b>Add All</b>. Apple, Google and Outlook calendars all accept it. Re-adding the same file updates the events instead of duplicating them.</div>';
+}
+
 // ── MEDICATIONS: what was given, and when ──────────────────────────────────
 // Records only what the owner enters (name, dose text, times). It never suggests a dose.
 var meds=[], medLog=[];
@@ -3474,6 +3491,46 @@ function medCopyVet(){
   }catch(e){}
   showBox();
 }
+// Calendar reminders for a medication: one event per dose, with an alert at dose time
+function medReminderDialog(id){
+  var m=medById(id); if(!m) return;
+  var last=medLast(id), every=m.every>0?m.every:"", start=Date.now();
+  if(last && m.every>0 && last.t+m.every*3600000>Date.now()) start=last.t+m.every*3600000;
+  else { var d=new Date(); d.setMinutes(0,0,0); start=d.getTime()+3600000; }
+  dlgShow("Calendar reminders &mdash; "+escapeHtml(m.name),
+    '<div class="usda-key-hint" style="margin-bottom:6px">Use the schedule your vet gave you. This only makes reminders &mdash; it doesn\'t choose a dose or timing.</div>'
+    +'<div class="usda-key-hint" style="margin:8px 0 4px">First reminder</div><input type="datetime-local" id="dlgRStart" class="usda-key-input" value="'+medLocalInput(start)+'">'
+    +'<div style="display:flex;gap:8px"><div style="flex:1"><div class="usda-key-hint" style="margin:8px 0 4px">Repeat every (hours)</div><input type="number" id="dlgREvery" class="usda-key-input" min="0.5" step="0.5" value="'+every+'" inputmode="decimal"></div>'
+    +'<div style="flex:1"><div class="usda-key-hint" style="margin:8px 0 4px">For how many days</div><input type="number" id="dlgRDays" class="usda-key-input" min="1" max="60" step="1" value="7" inputmode="numeric"></div></div>'
+    +icsHowTo(),
+    [{label:"Create calendar file",cls:"save-btn",fn:function(v,vals){
+      var ev=parseFloat(vals.dlgREvery), days=parseFloat(vals.dlgRDays), t0=new Date(vals.dlgRStart).getTime();
+      if(!(ev>=0.5)){ dlgInfo("Hours needed","Enter how many hours apart the doses are (for example 8 or 12)."); return; }
+      if(!(days>=1 && days<=60)){ dlgInfo("Days needed","Enter between 1 and 60 days."); return; }
+      if(!(t0>0)) t0=Date.now();
+      var count=Math.ceil(days*24/ev);
+      if(count>240){ dlgInfo("Too many reminders","That would make "+count+" reminders. Shorten the number of days or space the doses further apart."); return; }
+      var txt=medIcs(m,t0,ev,count);
+      if(!txt){ dlgInfo("Nothing to add","All of those times are already in the past."); return; }
+      icsDeliver(txt,"canineos-"+m.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-reminders.ics","Medication reminders");
+    }},{label:"Cancel"}]);
+}
+function medIcs(m,t0,everyH,count){
+  var nm=(petName&&(""+petName).trim())?(""+petName).trim():"Dog";
+  var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CANINEos//Medications//EN","CALSCALE:GREGORIAN"], n=0, stamp=icsUtc(Date.now());
+  for(var i=0;i<count;i++){
+    var t=t0+Math.round(i*everyH*3600000);
+    if(t<Date.now()-60000) continue;
+    var title=nm+" - "+m.name+(m.dose?" "+m.dose:"")+" due";
+    L.push("BEGIN:VEVENT","UID:med-"+m.id+"-"+t+"@canineos","DTSTAMP:"+stamp,"DTSTART:"+icsUtc(t),"DTEND:"+icsUtc(t+15*60000),
+      "SUMMARY:"+icsEsc(title),
+      "DESCRIPTION:"+icsEsc("Reminder from CANINEos. Follow your vet's instructions. After giving it, tap Given now in the app so the log stays accurate."),
+      "BEGIN:VALARM","TRIGGER:PT0S","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(title),"END:VALARM","END:VEVENT");
+    n++;
+  }
+  L.push("END:VCALENDAR");
+  return n ? L.join("\r\n") : "";
+}
 function medHistoryHtml(){
   if(!medLog.length) return '<div class="usda-key-hint">Doses you log will be listed here with the date and time.</div>';
   var h="", lastDay="", shown=0;
@@ -3500,7 +3557,7 @@ function buildMedsCard(){
       +medStatusHtml(m)
       +'<div class="med-btns"><button class="fed-btn" onclick="medGiveNow(\''+m.id+'\')">Given now</button>'
       +'<button class="addins-btn" onclick="medGiveAt(\''+m.id+'\')">Different time</button></div>'
-      +'<div class="med-links"><span onclick="medEdit(\''+m.id+'\')">Edit</span><span onclick="medSetActive(\''+m.id+'\',false)">Finish</span><span class="bad" onclick="medRemove(\''+m.id+'\')">Delete</span></div></div>';
+      +'<div class="med-links"><span onclick="medReminderDialog(\''+m.id+'\')">&#128197; Calendar reminders</span><span onclick="medEdit(\''+m.id+'\')">Edit</span><span onclick="medSetActive(\''+m.id+'\',false)">Finish</span><span class="bad" onclick="medRemove(\''+m.id+'\')">Delete</span></div></div>';
   });
   h+='<div class="guide-section" style="margin-top:12px">Add a medication</div>'
     +'<input type="text" id="medNameIn" class="usda-key-input" maxlength="40" placeholder="Medication name" style="margin-bottom:6px">'
@@ -3600,6 +3657,12 @@ function vaccDialog(id){
       if(rec){ rec.name=nm; rec.given=vals.dlgVGiven; rec.next=next; rec.note=(vals.dlgVNote||"").trim(); }
       else vaccines.push({id:medUid(),name:nm,given:vals.dlgVGiven,next:next,note:(vals.dlgVNote||"").trim(),created:Date.now()});
       saveVaccines(); medRefresh();
+      if(next){
+        var savedId=rec ? rec.id : vaccines[vaccines.length-1].id;
+        setTimeout(function(){
+          dlgConfirm("Add a reminder to your calendar?","Get alerts before <b>"+escapeHtml(nm)+"</b> is due on "+vFmt(next)+" in Apple Calendar, Google Calendar, or whichever you use.","Add to calendar",function(){ vaccToCalendar(savedId); });
+        },60);
+      }
     }},{label:"Cancel"}]);
 }
 function vaccRemove(id){
@@ -3624,7 +3687,7 @@ function vaccCopy(){
   box();
 }
 // Real phone reminders: a calendar file with alerts 7 days before and the morning of
-function icsEsc(t){ return (""+t).replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
+function icsEsc(t){ return (""+t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
 function vaccIcs(recs){
   var nm=(petName&&(""+petName).trim())?(""+petName).trim():"Dog";
   var now=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
@@ -3636,6 +3699,7 @@ function vaccIcs(recs){
     var title=nm+" - "+r.name+" vaccine due";
     L.push("BEGIN:VEVENT","UID:vacc-"+r.id+"@canineos","DTSTAMP:"+now,"DTSTART;VALUE=DATE:"+f(d),"DTEND;VALUE=DATE:"+f(e),
       "SUMMARY:"+icsEsc(title),"DESCRIPTION:"+icsEsc("Last given "+vFmt(r.given)+". Confirm timing with your vet."),
+      "BEGIN:VALARM","TRIGGER:-P30D","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(title+" in 30 days"),"END:VALARM",
       "BEGIN:VALARM","TRIGGER:-P7D","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(title+" in 7 days"),"END:VALARM",
       "BEGIN:VALARM","TRIGGER:PT9H","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(title+" today"),"END:VALARM","END:VEVENT");
   });
@@ -3647,22 +3711,16 @@ function vaccToCalendar(id){
   recs=recs.filter(function(r){return r.next;});
   if(!recs.length){ dlgInfo("Nothing to add","Add a next due date first."); return; }
   var txt=vaccIcs(recs);
-  try{
-    var file=new File([txt],"canineos-vaccines.ics",{type:"text/calendar"});
-    if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file],title:"Vaccine reminders"}).catch(function(){}); return; }
-  }catch(e){}
-  try{
-    var blob=new Blob([txt],{type:"text/calendar"}), a=document.createElement("a");
-    a.href=URL.createObjectURL(blob); a.download="canineos-vaccines.ics"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} },4000);
-  }catch(e){ dlgInfo("Couldn't create the file","Your browser blocked the download. Add the due dates to your calendar by hand."); }
+  dlgShow("Add to calendar",
+    '<div style="font-size:13px;line-height:1.5;color:#c5d2e4">'+recs.length+' vaccine due date'+(recs.length===1?'':'s')+' with alerts <b>30 days</b> and <b>7 days</b> before, and the morning of.</div>'+icsHowTo(),
+    [{label:"Create calendar file",cls:"save-btn",fn:function(){ icsDeliver(txt,"canineos-vaccines.ics","Vaccine reminders"); }},{label:"Cancel"}]);
 }
 function vaccRecHtml(r,full){
   var st=vStatus(r);
   return '<div class="med-item vacc-'+st.cls+'"><div class="med-name">'+escapeHtml(r.name)+' <span class="vacc-chip '+st.cls+'">'+st.txt+'</span></div>'
     +'<div class="med-meta">Given <b>'+vFmt(r.given)+'</b>'+(r.next?' &middot; Next due <b>'+vFmt(r.next)+'</b>':'')+'</div>'
     +(r.note?'<div class="med-meta">'+escapeHtml(r.note)+'</div>':'')
-    +(full?'<div class="med-links"><span onclick="vaccDialog(\''+r.id+'\')">Edit</span>'+(r.next?'<span onclick="vaccToCalendar(\''+r.id+'\')">&#128197; Add to calendar</span>':'')+'<span class="bad" onclick="vaccRemove(\''+r.id+'\')">Delete</span></div>':'')
+    +(full?'<div class="med-links"><span onclick="vaccDialog(\''+r.id+'\')">Edit</span>'+(r.next?'<span onclick="vaccToCalendar(\''+r.id+'\')">&#128197; Calendar reminder</span>':'')+'<span class="bad" onclick="vaccRemove(\''+r.id+'\')">Delete</span></div>':'')
     +'</div>';
 }
 function buildVaccinesCard(){
