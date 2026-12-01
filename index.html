@@ -633,6 +633,21 @@ body{background:linear-gradient(180deg,#0a0f1a,#0d1526);background-attachment:fi
 .gfx-legend{display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:12px;color:#aebfd6;}
 .gfx-legend b{display:block;font-size:13px;color:#e8eef7;}
 .file-pick{display:block;text-align:center;cursor:pointer;box-sizing:border-box;}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:150;display:flex;background:#0f1726;border-top:1px solid rgba(34,211,238,.25);padding-bottom:env(safe-area-inset-bottom);}
+.bnav button{flex:1;background:none;border:none;color:#7f93b0;padding:8px 2px 7px;font-family:inherit;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-height:54px;}
+.bnav button svg{width:22px;height:22px;}
+.bnav button.on{color:#22d3ee;}
+.subnav{display:none;gap:6px;padding:10px 14px 0;overflow-x:auto;}
+.subnav.show{display:flex;}
+.subnav button{flex:1;white-space:nowrap;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#aebfd6;border-radius:999px;padding:8px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}
+.subnav button.on{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.55);color:#22d3ee;}
+.walker-mode .bnav,.walker-mode .subnav{display:none!important;}
+.home-more{cursor:pointer;}
+.home-more>summary{font-weight:800;font-size:14px;color:#e8eef7;list-style:none;}
+.home-more>summary::-webkit-details-marker{display:none;}
+.home-more>summary:after{content:"  \25BE";color:#22d3ee;}
+.page{padding-bottom:96px!important;}
+.autosave-pill{bottom:76px!important;}
 </style>
 </head>
 <body>
@@ -641,12 +656,13 @@ body{background:linear-gradient(180deg,#0a0f1a,#0d1526);background-attachment:fi
   <div class="header-top" style="padding-bottom:12px">
     <button class="back-home-btn" id="backHomeBtn" onclick="showTab('home')" style="visibility:hidden">&#8592; Home</button>
     <div style="flex:1;min-width:0;text-align:center">
-      <div class="app-title">CANINE<span style="color:#e8eef7">os</span> <span class="version-tag">v.105</span></div>
+      <div class="app-title">CANINE<span style="color:#e8eef7">os</span> <span class="version-tag">v.106</span></div>
       <div class="app-tagline">Precision Feeding, Automated</div>
     </div>
     <button class="back-home-spacer gear-btn" id="backHomeSpacer" onclick="showTab('settings')" aria-label="Settings"></button>
   </div>
 </div>
+<div class="subnav" id="subnav"></div>
 <div class="autosave-pill" id="autosavePill">&#10003; Autosaved</div>
 
 <div class="page active" id="page-home"></div>
@@ -658,6 +674,7 @@ body{background:linear-gradient(180deg,#0a0f1a,#0d1526);background-attachment:fi
 <div class="page"        id="page-utilities"></div>
 <div class="page"        id="page-walks"></div>
 <div class="page"        id="page-settings"></div>
+<div class="bnav" id="bnav"></div>
 <div id="modal-root"></div>
 <div id="onboarding-root"></div>
 <div id="terms-root"></div>
@@ -1713,14 +1730,28 @@ function calcNutritionRange(startY,startM,startD,endY,endM,endD){
 // ── TAB SWITCHING ─────────────────────────────────────────────────────────────
 var _tabOrder=["home","guide","plan","calendar","nutrition","care","utilities","walks","settings"];
 
+var NAV_GROUPS={today:["home","walks"],health:["care"],plan:["calendar","plan","nutrition"],more:["settings","utilities","guide"]};
+var NAV_LABELS={home:"Today",walks:"Walks",care:"Health",calendar:"Schedule",plan:"Meal Plan",nutrition:"Nutrition",settings:"Profile &amp; Settings",utilities:"Tools &amp; Backup",guide:"Guide"};
+var NAV_BAR=[["today","Today","app-grid"],["health","Health","approval-square"],["plan","Plan","file-document"],["more","More","settings-gear"]];
+var _navLast={};
+function navGroupOf(page){ for(var g in NAV_GROUPS){ if(NAV_GROUPS[g].indexOf(page)>=0) return g; } return "today"; }
+function navGo(g){ var cur=navGroupOf(window._curTab||"home"); if(cur===g){ showTab(NAV_GROUPS[g][0]); return; } showTab(_navLast[g]||NAV_GROUPS[g][0]); }
+function updateNav(name){
+  var g=navGroupOf(name); _navLast[g]=name; window._curTab=name;
+  var bn=document.getElementById("bnav");
+  if(bn){ var h=""; for(var i=0;i<NAV_BAR.length;i++){ var b=NAV_BAR[i]; h+='<button class="'+(b[0]===g?"on":"")+'" onclick="navGo(\''+b[0]+'\')">'+icon(b[2],22)+'<span>'+b[1]+'</span></button>'; } bn.innerHTML=h; }
+  var sn=document.getElementById("subnav");
+  if(sn){ var pages=NAV_GROUPS[g]; if(pages.length>1){ var s2=""; for(var j=0;j<pages.length;j++) s2+='<button class="'+(pages[j]===name?"on":"")+'" onclick="showTab(\''+pages[j]+'\')">'+NAV_LABELS[pages[j]]+'</button>'; sn.innerHTML=s2; sn.className="subnav show"; } else { sn.innerHTML=""; sn.className="subnav"; } }
+}
 function showTab(name){
   var all=_tabOrder;
+  try{ if(!WALKER_MODE) updateNav(name); }catch(e){ try{updateNav(name);}catch(e2){} }
   for(var i=0;i<all.length;i++){
     document.getElementById("page-"+all[i]).className = all[i]===name?"page active":"page";
   }
   var backBtn=document.getElementById("backHomeBtn");
   var spacer=document.getElementById("backHomeSpacer");
-  if(backBtn){ backBtn.style.visibility = (name==="home")?"hidden":"visible"; }
+  if(backBtn){ backBtn.style.visibility = "hidden"; }
   if(spacer){  spacer.style.visibility  = (name==="settings")?"hidden":"visible"; }
   window.scrollTo(0,0);
   if(name==="home")       renderHome();
@@ -2850,7 +2881,7 @@ var ONBOARDING_STEPS = [
   { icon:"&#9999;&#65039;", title:"First-Time Setup",
     desc:"Enter your dog's name and add a photo on Home, then tap the gear icon (top right) to set weight &amp; activity level in Dog Profile so it can figure out daily calories." },
   { icon:"&#128218;", title:"Getting Around",
-    desc:"Everything lives one tap from Home &mdash; Feeding Schedule, Walks, Nutrition, Meal Plan, Health, Guide, Utilities, and Settings. Tap &#8592; Home at the top of any page to get back." },
+    desc:"Use the bar at the bottom: <b>Today</b> (feed, treats, walks), <b>Health</b> (meds, vaccines, weight), <b>Plan</b> (schedule, meal plan, nutrition) and <b>More</b> (profile, tools &amp; backup, guide)." },
   { icon:"&#127860;", title:"Logging Each Meal",
     desc:"Open Feeding Schedule &mdash; today's AM/PM meals are already filled in. Prep it, then tap Mark Fed when it's served." },
   { icon:"&#128260;", title:"Swapping Ingredients",
@@ -2860,7 +2891,7 @@ var ONBOARDING_STEPS = [
   { icon:"&#128202;", title:"Reviewing Nutrition",
     desc:"Check Day, Week, Month, or Year views. Tap any nutrient to see exactly which foods contributed to it." },
   { icon:"&#128190;", title:"Backing Up Your Data",
-    desc:"Open Utilities and tap Export / Import Data. Back up before switching devices or clearing your browser." },
+    desc:"Tap More, then Tools &amp; Backup, then Export / Import Data. Back up before switching devices or clearing your browser." },
   { icon:"&#9888;&#65039;", title:"Important &mdash; Not Veterinary Advice",
     desc:"CANINEos is an organizing and information tool, not a substitute for your veterinarian. Check with your vet before starting or changing a homemade diet, and if your dog seems unwell, call the vet first. Full terms are in Settings &rarr; Legal &amp; Disclaimer." }
 ];
@@ -4100,31 +4131,15 @@ function renderHome(){
 
   html+=buildTreatBudgetHtml();
 
-  html+='<div class="home-nav-grid">'
-    +'<button class="home-nav-tile" onclick="showTab(\'calendar\')"><span class="home-nav-icon">'+icon("app-grid")+'</span><span>Feeding Schedule</span></button>'
-    +'<button class="home-nav-tile" onclick="showTab(\'walks\')"><span class="home-nav-icon">'+icon("route")+'</span><span>Walks</span></button>'
-    +'<button class="home-nav-tile" onclick="showTab(\'nutrition\')"><span class="home-nav-icon">'+icon("dashboard-grid")+'</span><span>Nutrition</span></button>'
-    +'<button class="home-nav-tile" onclick="showTab(\'plan\')"><span class="home-nav-icon">'+icon("file-document")+'</span><span>Meal Plan</span></button>'
-    +'<button class="home-nav-tile" onclick="showTab(\'care\')"><span class="home-nav-icon">'+icon("approval-square")+'</span><span>Health &amp; Meds</span></button>'
-    +'<button class="home-nav-tile" onclick="showTab(\'guide\')"><span class="home-nav-icon">'+icon("bulleted-list")+'</span><span>Guide</span></button>'
-    +'<button class="home-nav-tile" onclick="showTab(\'utilities\')"><span class="home-nav-icon">'+icon("terminal-code")+'</span><span>Utilities</span></button>'
-    +'<button class="home-nav-tile" onclick="showTab(\'settings\')"><span class="home-nav-icon">'+icon("settings-gear")+'</span><span>Settings</span></button>'
-    +'</div>';
-
-  html+='<div class="guide-card">'
-    +'<div class="guide-title">&#129302; Ask the Meal Plan Advisor</div>'
-    +'<div class="usda-key-hint" style="margin-bottom:10px">Quick question about '+name+'\'s diet? Answered instantly from the saved profile.</div>'
+  html+='<details class="guide-card home-more"><summary>&#129302; Ask the Meal Plan Advisor</summary>'
+    +'<div class="usda-key-hint" style="margin:10px 0">Quick question about '+name+'\'s diet? Answered instantly from the saved profile.</div>'
     +'<div class="usda-search-row">'
     +'<input type="text" id="homeAdvisorInput" class="usda-search-input" placeholder="e.g. Are blueberries okay?" onkeydown="if(event.key===\'Enter\'){event.preventDefault();askHomeAdvisor();}">'
     +'<button class="usda-search-btn" onclick="askHomeAdvisor()">Ask</button>'
     +'</div>'
     +'<div id="homeAdvisorAnswer" style="font-size:12.5px;color:#e8eef7;line-height:1.7;margin-top:8px"></div>'
-    +'</div>';
+    +'</details>';
 
-  html+='<div class="guide-card home-account-card">'
-    +'<div class="guide-title">&#128274; Account &amp; Sync</div>'
-    +'<div class="usda-key-hint">Login, registration, and password recovery will live here &mdash; coming in a future update. For now, everything stays saved privately on this device.</div>'
-    +'</div>';
 
   html+='<div class="footer-disclaimer">&#9888;&#65039; Not veterinary advice. Always consult your veterinarian. CANINEos assumes no responsibility or liability for any harm resulting from its use. <span class="legal-link" onclick="openLegal()">Read full terms</span></div>';
 
@@ -4207,15 +4222,15 @@ function renderGuide(){
     +'<div class="guide-item">&bull; (Optional) Paste a free USDA API key in Settings to enable food lookups when adding extras</div>'
 
     +'<div class="guide-section">2. Getting Around</div>'
-    +'<div class="guide-item">&bull; Everything is one tap from the buttons on the <strong>Home</strong> page; tap <strong>&#8592; Home</strong> at the top of any page to get back</div>'
-    +'<div class="guide-item">&bull; <strong>Home</strong> &mdash; your dog\'s profile, a quick daily snapshot, and shortcuts into the rest of the app</div>'
+    +'<div class="guide-item">&bull; Use the bar at the bottom to move around: <strong>Today</strong>, <strong>Health</strong>, <strong>Plan</strong>, <strong>More</strong>. Some sections have small tabs at the top (for example Plan: Schedule, Meal Plan, Nutrition)</div>'
+    +'<div class="guide-item">&bull; <strong>Today</strong> &mdash; your dog\'s profile, feeding, treats, meds and walks at a glance</div>'
     +'<div class="guide-item">&bull; <strong>Guide</strong> &mdash; about and how-to, protein picker, and the Meal Plan Advisor</div>'
     +'<div class="guide-item">&bull; <strong>Nutritional Targets &amp; Meal Plan</strong> &mdash; AAFCO 2023 + NRC 2006 targets and the 4-week rotation</div>'
     +'<div class="guide-item">&bull; <strong>Feeding Schedule</strong> &mdash; your daily AM/PM meals, swaps, and feeding history</div>'
     +'<div class="guide-item">&bull; <strong>Nutrition</strong> &mdash; how your dog\'s actual intake compares to the AAFCO 2023 / NRC 2006 targets</div>'
     +'<div class="guide-item">&bull; <strong>Health &amp; Meds</strong> &mdash; medication log with dose times, vaccine records with due-date reminders, daily symptom check-ins, weight trend, and when-to-call-the-vet guidance</div>'
     +'<div class="guide-item">&bull; <strong>Walks</strong> &mdash; GPS walk tracker, walk history, and a link for your dog walker to log walks from their own phone</div>'
-    +'<div class="guide-item">&bull; <strong>Utilities</strong> &mdash; install the app, safe food reference, recipe box, freezer inventory, export/import (each is a drop-down)</div>'
+    +'<div class="guide-item">&bull; <strong>Tools &amp; Backup</strong> &mdash; install the app, safe food reference, recipe box, freezer inventory, export/import (each is a drop-down)</div>'
     +'<div class="guide-item">&bull; <strong>Settings</strong> (gear icon, top right) &mdash; Dog Profile, food preferences, preferred units (US or metric), and your USDA API key</div>'
 
     +'<div class="guide-section">3. Logging Each Meal</div>'
@@ -4236,7 +4251,7 @@ function renderGuide(){
     +'<div class="guide-item">&bull; Green = on target, red = low, amber = high</div>'
 
     +'<div class="guide-section">7. Backing Up Your Data</div>'
-    +'<div class="guide-item">&bull; Open <strong>Utilities</strong> for <strong>Export / Import Data</strong></div>'
+    +'<div class="guide-item">&bull; Open <strong>Tools &amp; Backup</strong> for <strong>Export / Import Data</strong></div>'
     +'<div class="guide-item">&bull; Export before switching devices, clearing your browser, or just for peace of mind</div>'
     +'<div><span class="replay-walkthrough-btn" onclick="openOnboarding()">&#9654; Replay the walkthrough</span></div>';
 
@@ -4812,6 +4827,7 @@ function renderSettings(){
     '<div class="terms-body" style="max-height:none;border:none;padding:0">'+LEGAL_HTML+'</div>'
     +(termsAcceptedDate()?'<div class="usda-key-hint" style="margin-top:8px">Agreed on '+termsAcceptedDate()+'.</div>':''));
 
+  html+='<div class="guide-card home-account-card"><div class="guide-title">&#128274; Account &amp; Sync</div><div class="usda-key-hint">Login and sync are not available yet. For now, everything stays saved privately on this device &mdash; use Tools &amp; Backup to export a copy.</div></div>';
   el.innerHTML=html;
   styleTitleIcons("#page-settings .guide-title");
   makeGuideCardsCollapsible("#page-settings");
@@ -6413,11 +6429,13 @@ function bootWalkerMode(){
   var b=document.getElementById("backHomeBtn"); if(b) b.style.visibility="hidden";
   var g=document.getElementById("backHomeSpacer"); if(g) g.style.visibility="hidden";
   var tg=document.querySelector(".app-tagline"); if(tg) tg.textContent="Dog walker mode";
+  try{ document.body.classList.add("walker-mode"); }catch(e){}
   resumeActiveWalk();
   renderWalks();
 }
 
 try{ refreshProteinOptionLists(); refreshIngredientOptionLists(); }catch(e){}
+try{ if(!WALKER_MODE) updateNav("home"); }catch(e){}
 regenerateRotation();
 try{ document.getElementById("backHomeSpacer").innerHTML=icon("settings-gear",24); }catch(e){}
 if(WALKER_MODE){
