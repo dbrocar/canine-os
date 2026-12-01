@@ -580,6 +580,36 @@ body{background:linear-gradient(180deg,#0a0f1a,#0d1526);background-attachment:fi
 .fp-msg.good,.fp-msg.warn,.fp-msg.bad,.fp-msg.info{padding:8px 10px;}
 .fp-msg.good{background:rgba(52,211,153,.12);color:#b8f0d8;} .fp-msg.warn{background:rgba(200,147,58,.15);color:#f2c199;}
 .fp-msg.bad{background:rgba(248,113,113,.14);color:#fecaca;} .fp-msg.info{background:rgba(159,179,204,.12);color:#c5d2e4;}
+.med-item{border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:10px 12px;margin-bottom:8px;background:#0f1a2e;}
+.med-item.done{opacity:.7;}
+.med-name{font-size:14px;font-weight:700;color:#e8eef7;}
+.med-dose{font-size:12px;font-weight:400;color:#22d3ee;margin-left:4px;}
+.med-meta{font-size:11.5px;color:#9fb3cc;line-height:1.5;margin-top:2px;}
+.med-meta b{color:#e8eef7;}
+.med-due{font-size:11.5px;color:#f2c199;margin-top:3px;font-weight:600;}
+.med-btns{display:flex;gap:8px;margin-top:8px;}
+.med-btns .fed-btn,.med-btns .addins-btn{flex:1;margin:0;}
+.med-links{display:flex;gap:16px;margin-top:8px;font-size:11.5px;}
+.med-links span{color:#22d3ee;cursor:pointer;} .med-links span.bad{color:#f87171;}
+.med-day{font-size:11px;font-weight:700;color:#22d3ee;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px;}
+.med-hist-row{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px;color:#c5d2e4;}
+.med-time{flex:none;width:64px;color:#9fb3cc;}
+.med-hist-main{flex:1;min-width:0;}
+.med-hist-main b{color:#e8eef7;}
+.breed-btn{flex:1;max-width:230px;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f1a2e;border:1px solid rgba(34,211,238,.35);border-radius:6px;color:#e8eef7;padding:9px 10px;font-size:13px;cursor:pointer;text-align:left;}
+.breed-btn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.breed-caret{color:#22d3ee;flex:none;}
+.wheel-box{position:relative;height:190px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:#0a0f1a;overflow:hidden;}
+.wheel{height:190px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 70%,transparent 100%);}
+.wheel-item{height:38px;flex:none;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:15px;color:#6f819b;cursor:pointer;padding:0 10px;text-align:center;transition:color .1s;}
+.wheel-item.d2{color:#8497b3;font-size:15px;} .wheel-item.d1{color:#aebfd6;font-size:16px;} .wheel-item.sel{color:#22d3ee;font-size:18px;font-weight:700;}
+.wheel-band{position:absolute;left:8px;right:8px;top:76px;height:38px;border-top:1px solid rgba(34,211,238,.5);border-bottom:1px solid rgba(34,211,238,.5);pointer-events:none;z-index:2;}
+.vacc-chip{font-size:10px;padding:2px 8px;border-radius:9px;font-weight:600;margin-left:4px;vertical-align:middle;white-space:nowrap;}
+.vacc-chip.vok{background:rgba(52,211,153,.18);color:#34d399;} .vacc-chip.vsoon{background:rgba(200,147,58,.22);color:#f2c199;}
+.vacc-chip.vover{background:rgba(248,113,113,.2);color:#f87171;} .vacc-chip.vnone{background:rgba(159,179,204,.18);color:#9fb3cc;}
+.vacc-quick{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:11px;color:#9fb3cc;}
+.vacc-quick button{background:transparent;border:1px solid rgba(34,211,238,.4);color:#22d3ee;border-radius:12px;padding:4px 10px;font-size:11px;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -588,7 +618,7 @@ body{background:linear-gradient(180deg,#0a0f1a,#0d1526);background-attachment:fi
   <div class="header-top" style="padding-bottom:12px">
     <button class="back-home-btn" id="backHomeBtn" onclick="showTab('home')" style="visibility:hidden">&#8592; Home</button>
     <div style="flex:1;min-width:0;text-align:center">
-      <div class="app-title">CANINE<span style="color:#e8eef7">os</span> <span class="version-tag">v.98</span></div>
+      <div class="app-title">CANINE<span style="color:#e8eef7">os</span> <span class="version-tag">v.100</span></div>
       <div class="app-tagline">Precision Feeding, Automated</div>
     </div>
     <button class="back-home-spacer gear-btn" id="backHomeSpacer" onclick="showTab('settings')" aria-label="Settings"></button>
@@ -5340,8 +5370,10 @@ function dlgShow(title,bodyHtml,buttons){
 function dlgPress(i){
   var b=(window._dlgBtns||[])[i]; if(!b) return;
   var val=null, inp=document.getElementById("dlgInput"); if(inp) val=inp.value;
+  var vals={}, all=document.querySelectorAll("#dlg-root input,#dlg-root textarea,#dlg-root select");
+  for(var q=0;q<all.length;q++){ if(all[q].id) vals[all[q].id]=all[q].value; }
   dlgClose();
-  if(b.fn) b.fn(val);
+  if(b.fn) b.fn(val,vals);
 }
 function dlgInfo(title,html){ dlgShow(title,html,[{label:"Got it",cls:"save-btn"}]); }
 function dlgAsk(title,label,placeholder,okLabel,cb){
@@ -5361,7 +5393,7 @@ var PER_DOG_KEYS = ["mya_fed","mya_addins","mya_products_log","mya_notes","mya_s
   "mya_protein_swaps","mya_veg_swaps","mya_organ_swaps","mya_broth_swaps","mya_starch_swaps",
   "mya_amount_overrides","mya_selected_proteins","mya_pet_name","mya_pet_photo","mya_calc_state",
   "mya_dog_allergies","mya_dog_health_notes","mya_onboarded",
-  "mya_weight_log","mya_symptoms","mya_freezer","mya_shopping_checks","mya_walks","mya_food_prefs"];
+  "mya_weight_log","mya_symptoms","mya_freezer","mya_shopping_checks","mya_walks","mya_food_prefs","mya_meds","mya_med_log","mya_pet_dob","mya_pet_breed","mya_vaccines"];
 var _PER_DOG_SET = {};
 for(var _pk=0;_pk<PER_DOG_KEYS.length;_pk++) _PER_DOG_SET[PER_DOG_KEYS[_pk]]=1;
 
@@ -5673,6 +5705,8 @@ function updateHeaderSub(){
   if(!sub) return;
   var parts=[];
   if(petName) parts.push(escapeHtml(petName));
+  if(typeof petBreed==="string" && petBreed) parts.push(escapeHtml(petBreed));
+  if(typeof dogAgeText==="function" && dogAgeText()) parts.push(dogAgeText());
   if(dogWeightLb()>0){
     parts.push(fmtLbs(_calcState.weight));
     if(_calcState.activityLabel) parts.push(_calcState.activityLabel);
@@ -7140,6 +7174,8 @@ function maybeShowOnboardingOnBoot(){
 function buildDogProfileContext(){
   var parts=[];
   parts.push("Name: "+(petName||"Not set"));
+  if(petBreed) parts.push("Breed: "+petBreed);
+  if(dogAgeText()) parts.push("Age: "+dogAgeText());
   parts.push("Weight: "+(dogWeightLb()>0 ? Math.round(_calcState.weight)+" lb" : "Not set"));
   parts.push("Activity level: "+(_calcState.activityLabel||"Not set"));
   if(dogWeightLb()>0) parts.push("Daily calorie target: ~"+Math.round(_calcState.mer)+" kcal/day (~"+(_calcState.ozPerDay||0).toFixed(1)+" oz/day across 2 meals)");
@@ -7464,10 +7500,377 @@ function symptomDotColor(k,v){
 }
 
 // ── HEALTH & WEIGHT PAGE ──────────────────────────────────────────────────────
+// ── MEDICATIONS: what was given, and when ──────────────────────────────────
+// Records only what the owner enters (name, dose text, times). It never suggests a dose.
+var meds=[], medLog=[];
+try{ meds=JSON.parse(localStorage.getItem("mya_meds")||"[]"); }catch(e){}
+try{ medLog=JSON.parse(localStorage.getItem("mya_med_log")||"[]"); }catch(e){}
+if(!(meds instanceof Array)) meds=[];
+if(!(medLog instanceof Array)) medLog=[];
+function saveMeds(){ try{ localStorage.setItem("mya_meds",JSON.stringify(meds)); }catch(e){} }
+function saveMedLog(){ try{ localStorage.setItem("mya_med_log",JSON.stringify(medLog)); }catch(e){} }
+function medUid(){ return "m"+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36); }
+function medById(id){ for(var i=0;i<meds.length;i++) if(meds[i].id===id) return meds[i]; return null; }
+function medLast(id){
+  var best=null;
+  for(var i=0;i<medLog.length;i++) if(medLog[i].medId===id && (!best || medLog[i].t>best.t)) best=medLog[i];
+  return best;
+}
+function medFmt(t){
+  try{ return new Date(t).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }catch(e){ return ""+new Date(t); }
+}
+function medFmtTime(t){
+  try{ return new Date(t).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); }catch(e){ return ""; }
+}
+function medAgo(t){
+  var m=Math.max(0,Math.round((Date.now()-t)/60000));
+  if(m<1) return "just now";
+  if(m<60) return m+" min ago";
+  var h=Math.floor(m/60), r=m%60;
+  if(h<48) return h+" h"+(r?" "+r+" m":"")+" ago";
+  return Math.floor(h/24)+" days ago";
+}
+function medStatusHtml(m){
+  var last=medLast(m.id);
+  if(!last) return '<span class="med-meta">Not given yet</span>';
+  var h='<span class="med-meta">Last given <b>'+medFmt(last.t)+'</b> ('+medAgo(last.t)+')</span>';
+  if(m.every>0){
+    var due=last.t+m.every*3600000;
+    h+= (due<=Date.now())
+      ? '<div class="med-due">&#9200; Due since '+medFmtTime(due)+' &mdash; every '+m.every+' h, as you entered</div>'
+      : '<div class="med-meta">Next due ~ <b>'+medFmtTime(due)+'</b> &mdash; every '+m.every+' h, as you entered</div>';
+  }
+  return h;
+}
+function medRefresh(){
+  try{ renderHome(); }catch(e){}
+  try{ var c=document.getElementById("page-care"); if(c && c.className.indexOf("active")!==-1) renderCare(); }catch(e){}
+}
+function medLogDose(id,when,note){
+  var m=medById(id); if(!m) return;
+  medLog.push({id:medUid(), medId:id, name:m.name, dose:m.dose||"", t:when||Date.now(), note:(note||"").trim()});
+  medLog.sort(function(a,b){return a.t-b.t;});
+  saveMedLog(); medRefresh();
+}
+function medGiveNow(id){
+  var m=medById(id); if(!m) return;
+  var last=medLast(id);
+  if(last && Date.now()-last.t<120000){
+    dlgConfirm("Log another dose?",escapeHtml(m.name)+" was already logged "+medAgo(last.t)+". Log it again?","Yes, log again",function(){ medLogDose(id); });
+    return;
+  }
+  medLogDose(id);
+}
+function medLocalInput(t){
+  var d=new Date(t), p=function(n){return n<10?"0"+n:""+n;};
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
+}
+function medGiveAt(id){
+  var m=medById(id); if(!m) return;
+  dlgShow("Log a dose &mdash; "+escapeHtml(m.name),
+    '<div class="usda-key-hint" style="margin-bottom:6px">When was it given?</div>'
+    +'<input type="datetime-local" id="dlgWhen" class="usda-key-input" value="'+medLocalInput(Date.now())+'" max="'+medLocalInput(Date.now()+60000)+'">'
+    +'<div class="usda-key-hint" style="margin:10px 0 6px">Note (optional)</div>'
+    +'<input type="text" id="dlgNote" class="usda-key-input" maxlength="80" placeholder="e.g. with food, half tablet">',
+    [{label:"Log dose",cls:"save-btn",fn:function(v,vals){
+      var t=vals.dlgWhen ? new Date(vals.dlgWhen).getTime() : Date.now();
+      if(!(t>0)) t=Date.now();
+      if(t>Date.now()+120000) t=Date.now();
+      medLogDose(id,t,vals.dlgNote);
+    }},{label:"Cancel"}]);
+}
+function medAdd(){
+  var g=function(i){ var e=document.getElementById(i); return e?e.value.trim():""; };
+  var name=g("medNameIn");
+  if(!name){ dlgInfo("Medication name needed","Type the name of the medication first."); return; }
+  var every=parseFloat(g("medEveryIn")); if(!(every>0)) every=0;
+  meds.push({id:medUid(), name:name, dose:g("medDoseIn"), reason:g("medReasonIn"), every:every, active:true, created:Date.now()});
+  saveMeds(); medRefresh();
+}
+function medEdit(id){
+  var m=medById(id); if(!m) return;
+  dlgShow("Edit medication",
+    '<div class="usda-key-hint" style="margin:0 0 4px">Name</div><input type="text" id="dlgName" class="usda-key-input" maxlength="40" value="'+escapeHtml(m.name)+'">'
+    +'<div class="usda-key-hint" style="margin:10px 0 4px">Dose, as your vet gave it</div><input type="text" id="dlgDose" class="usda-key-input" maxlength="40" value="'+escapeHtml(m.dose||"")+'">'
+    +'<div class="usda-key-hint" style="margin:10px 0 4px">What it\'s for (optional)</div><input type="text" id="dlgReason" class="usda-key-input" maxlength="60" value="'+escapeHtml(m.reason||"")+'">'
+    +'<div class="usda-key-hint" style="margin:10px 0 4px">Repeat every __ hours (optional)</div><input type="number" id="dlgEvery" class="usda-key-input" min="0" step="0.5" value="'+(m.every>0?m.every:"")+'">',
+    [{label:"Save",cls:"save-btn",fn:function(v,vals){
+      if((vals.dlgName||"").trim()) m.name=vals.dlgName.trim();
+      m.dose=(vals.dlgDose||"").trim(); m.reason=(vals.dlgReason||"").trim();
+      var e=parseFloat(vals.dlgEvery); m.every=(e>0)?e:0;
+      saveMeds(); medRefresh();
+    }},{label:"Cancel"}]);
+}
+function medSetActive(id,on){ var m=medById(id); if(!m) return; m.active=!!on; saveMeds(); medRefresh(); }
+function medRemove(id){
+  var m=medById(id); if(!m) return;
+  dlgConfirm("Delete "+escapeHtml(m.name)+"?","This removes the medication and its dose history. To keep the history, use <b>Finish</b> instead.","Delete",function(){
+    meds=meds.filter(function(x){return x.id!==id;});
+    medLog=medLog.filter(function(x){return x.medId!==id;});
+    saveMeds(); saveMedLog(); medRefresh();
+  });
+}
+function medDeleteDose(logId){
+  var e=null; for(var i=0;i<medLog.length;i++) if(medLog[i].id===logId) e=medLog[i];
+  if(!e) return;
+  dlgConfirm("Delete this entry?",escapeHtml(e.name)+" &mdash; "+medFmt(e.t),"Delete",function(){
+    medLog=medLog.filter(function(x){return x.id!==logId;}); saveMedLog(); medRefresh();
+  });
+}
+function medVetText(){
+  var nm=(petName&&(""+petName).trim())?(""+petName).trim():"Dog";
+  var lines=[nm+" - medication log (as of "+medFmt(Date.now())+")",""];
+  var active=meds.filter(function(m){return m.active;});
+  if(active.length){
+    lines.push("Current medications:");
+    active.forEach(function(m){ lines.push("- "+m.name+(m.dose?" "+m.dose:"")+(m.reason?" ("+m.reason+")":"")+(m.every>0?", every "+m.every+" h":"")); });
+    lines.push("");
+  }
+  lines.push("Doses given (oldest first):");
+  if(!medLog.length) lines.push("(none logged)");
+  medLog.forEach(function(e){ lines.push(medFmt(e.t)+" - "+e.name+(e.dose?" "+e.dose:"")+(e.note?" - "+e.note:"")); });
+  return lines.join("\n");
+}
+function medCopyVet(){
+  var txt=medVetText();
+  var showBox=function(){
+    dlgShow("Medication log",'<div class="usda-key-hint" style="margin-bottom:6px">Select all, copy, and paste into a text or email to your vet.</div><textarea readonly class="usda-snippet" style="min-height:200px" onfocus="this.select()">'+escapeHtml(txt)+'</textarea>',[{label:"Close",cls:"save-btn"}]);
+  };
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ dlgInfo("Copied","The medication log is copied. Paste it into a message or email to your vet."); },showBox);
+      return;
+    }
+  }catch(e){}
+  showBox();
+}
+function medHistoryHtml(){
+  if(!medLog.length) return '<div class="usda-key-hint">Doses you log will be listed here with the date and time.</div>';
+  var h="", lastDay="", shown=0;
+  for(var i=medLog.length-1;i>=0 && shown<40;i--,shown++){
+    var e=medLog[i], d=new Date(e.t);
+    var day=d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+    if(day!==lastDay){ h+='<div class="med-day">'+day+'</div>'; lastDay=day; }
+    h+='<div class="med-hist-row"><span class="med-time">'+medFmtTime(e.t)+'</span>'
+      +'<span class="med-hist-main"><b>'+escapeHtml(e.name)+'</b>'+(e.dose?' &middot; '+escapeHtml(e.dose):'')+(e.note?'<div class="med-meta">'+escapeHtml(e.note)+'</div>':'')+'</span>'
+      +'<span class="fp-del" title="Delete entry" onclick="medDeleteDose(\''+e.id+'\')">&times;</span></div>';
+  }
+  if(medLog.length>shown) h+='<div class="usda-key-hint" style="margin-top:6px">Showing the latest '+shown+' of '+medLog.length+' entries. The copy for your vet includes all of them.</div>';
+  return h;
+}
+function buildMedsCard(){
+  var name=(petName&&(""+petName).trim())?escapeHtml(petName):"your dog";
+  var active=meds.filter(function(m){return m.active;}), done=meds.filter(function(m){return !m.active;});
+  var h='<div class="guide-card"><div class="guide-title">&#128138; Medications</div>'
+    +'<div class="usda-key-hint" style="margin-bottom:10px">Keep track of what '+name+' has been given and when. Only give medications and doses your vet has approved for your dog &mdash; this log just records what you enter.</div>';
+  if(!active.length) h+='<div class="usda-key-hint" style="margin-bottom:10px">No active medications yet. Add one below.</div>';
+  active.forEach(function(m){
+    h+='<div class="med-item"><div class="med-name">'+escapeHtml(m.name)+(m.dose?' <span class="med-dose">'+escapeHtml(m.dose)+'</span>':'')+'</div>'
+      +(m.reason?'<div class="med-meta">For: '+escapeHtml(m.reason)+'</div>':'')
+      +medStatusHtml(m)
+      +'<div class="med-btns"><button class="fed-btn" onclick="medGiveNow(\''+m.id+'\')">Given now</button>'
+      +'<button class="addins-btn" onclick="medGiveAt(\''+m.id+'\')">Different time</button></div>'
+      +'<div class="med-links"><span onclick="medEdit(\''+m.id+'\')">Edit</span><span onclick="medSetActive(\''+m.id+'\',false)">Finish</span><span class="bad" onclick="medRemove(\''+m.id+'\')">Delete</span></div></div>';
+  });
+  h+='<div class="guide-section" style="margin-top:12px">Add a medication</div>'
+    +'<input type="text" id="medNameIn" class="usda-key-input" maxlength="40" placeholder="Medication name" style="margin-bottom:6px">'
+    +'<input type="text" id="medDoseIn" class="usda-key-input" maxlength="40" placeholder="Dose, as your vet gave it (e.g. 1 tablet)" style="margin-bottom:6px">'
+    +'<input type="text" id="medReasonIn" class="usda-key-input" maxlength="60" placeholder="What it\'s for (optional, e.g. hives)" style="margin-bottom:6px">'
+    +'<input type="number" id="medEveryIn" class="usda-key-input" min="0" step="0.5" placeholder="Repeat every __ hours (optional)" style="margin-bottom:8px">'
+    +'<button class="save-btn" onclick="medAdd()">Add medication</button>';
+  h+='<div class="guide-section" style="margin-top:16px">Dose history</div>'+medHistoryHtml();
+  if(medLog.length||meds.length) h+='<button class="addins-btn" style="margin-top:10px" onclick="medCopyVet()">Copy log for my vet</button>';
+  if(done.length){
+    h+='<div class="guide-section" style="margin-top:14px">Finished</div>';
+    done.forEach(function(m){
+      h+='<div class="med-item done"><div class="med-name">'+escapeHtml(m.name)+(m.dose?' <span class="med-dose">'+escapeHtml(m.dose)+'</span>':'')+'</div>'
+        +'<div class="med-links"><span onclick="medSetActive(\''+m.id+'\',true)">Restart</span><span class="bad" onclick="medRemove(\''+m.id+'\')">Delete</span></div></div>';
+    });
+  }
+  return h+'</div>';
+}
+function buildHomeMedCard(){
+  var active=meds.filter(function(m){return m.active;});
+  if(!active.length) return "";
+  var h='<div class="today-card"><div class="today-head"><span class="today-title">Medications</span><span class="home-profile-edit" onclick="showTab(\'care\')">Details</span></div>';
+  active.forEach(function(m){
+    h+='<div class="med-item" style="border:none;padding:6px 0 4px"><div class="med-name">'+escapeHtml(m.name)+(m.dose?' <span class="med-dose">'+escapeHtml(m.dose)+'</span>':'')+'</div>'
+      +medStatusHtml(m)
+      +'<div class="med-btns"><button class="fed-btn" onclick="medGiveNow(\''+m.id+'\')">Given now</button>'
+      +'<button class="addins-btn" onclick="medGiveAt(\''+m.id+'\')">Different time</button></div></div>';
+  });
+  return h+'</div>';
+}
+
+// ── VACCINES: date given, next due, reminders ───────────────────────────────
+// Dates come from the owner's vet paperwork; the app never assumes a schedule.
+var VACCINE_NAMES=["Rabies","DHPP / DAPP (distemper-parvo)","Bordetella (kennel cough)","Leptospirosis","Lyme disease","Canine influenza","Other"];
+var vaccines=[];
+try{ vaccines=JSON.parse(localStorage.getItem("mya_vaccines")||"[]"); }catch(e){}
+if(!(vaccines instanceof Array)) vaccines=[];
+var VACC_SOON_DAYS=30;
+function saveVaccines(){ try{ localStorage.setItem("mya_vaccines",JSON.stringify(vaccines)); }catch(e){} }
+function vDate(str){ var m=(str||"").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? new Date(+m[1],+m[2]-1,+m[3]) : null; }
+function vFmt(str){
+  var d=vDate(str); if(!d) return "";
+  return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function vIso(d){ var p=function(n){return n<10?"0"+n:""+n;}; return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function vDaysUntil(str){
+  var d=vDate(str); if(!d) return null;
+  var n=new Date(); n=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  return Math.round((d-n)/86400000);
+}
+function vStatus(rec){
+  if(!rec.next) return {k:"none",txt:"No due date set",cls:"vnone"};
+  var d=vDaysUntil(rec.next);
+  if(d===null) return {k:"none",txt:"No due date set",cls:"vnone"};
+  if(d<0) return {k:"over",d:d,txt:"Overdue by "+(-d)+" day"+(d===-1?"":"s"),cls:"vover"};
+  if(d===0) return {k:"soon",d:d,txt:"Due today",cls:"vsoon"};
+  if(d<=VACC_SOON_DAYS) return {k:"soon",d:d,txt:"Due in "+d+" day"+(d===1?"":"s"),cls:"vsoon"};
+  return {k:"ok",d:d,txt:"Up to date",cls:"vok"};
+}
+// Newest record per vaccine name is the one that counts for reminders
+function vCurrent(){
+  var by={};
+  vaccines.forEach(function(v){
+    var k=v.name.toLowerCase();
+    if(!by[k] || v.given>by[k].given || (v.given===by[k].given && v.created>by[k].created)) by[k]=v;
+  });
+  return Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){
+    var da=a.next||"9999", db=b.next||"9999"; return da<db?-1:da>db?1:0;
+  });
+}
+function vDueList(){ return vCurrent().filter(function(r){ var s=vStatus(r); return s.k==="over"||s.k==="soon"; }); }
+function vaccSetNext(months){
+  var g=document.getElementById("dlgVGiven"), n=document.getElementById("dlgVNext");
+  var d=vDate(g&&g.value) || new Date();
+  var t=new Date(d.getFullYear(),d.getMonth()+months,d.getDate());
+  if(n) n.value=vIso(t);
+}
+function vaccDialog(id){
+  var rec=null; if(id) for(var i=0;i<vaccines.length;i++) if(vaccines[i].id===id) rec=vaccines[i];
+  var preset=rec ? (VACCINE_NAMES.indexOf(rec.name)>=0 ? rec.name : "Other") : VACCINE_NAMES[0];
+  var other=rec && VACCINE_NAMES.indexOf(rec.name)<0 ? rec.name : "";
+  var opts=VACCINE_NAMES.map(function(n){ return '<option'+(n===preset?' selected':'')+'>'+escapeHtml(n)+'</option>'; }).join("");
+  var todayIso=vIso(new Date());
+  dlgShow(rec?"Edit vaccine":"Add a vaccine",
+    '<div class="usda-key-hint" style="margin:0 0 4px">Vaccine</div><select id="dlgVName" class="calc-select" style="width:100%;max-width:none">'+opts+'</select>'
+    +'<input type="text" id="dlgVOther" class="usda-key-input" maxlength="40" placeholder="If other, type the name" value="'+escapeHtml(other)+'" style="margin-top:6px">'
+    +'<div class="usda-key-hint" style="margin:10px 0 4px">Date given</div><input type="date" id="dlgVGiven" class="usda-key-input" max="'+todayIso+'" value="'+(rec?rec.given:todayIso)+'">'
+    +'<div class="usda-key-hint" style="margin:10px 0 4px">Next due (from your vet\'s record)</div><input type="date" id="dlgVNext" class="usda-key-input" value="'+(rec?rec.next||"":"")+'">'
+    +'<div class="vacc-quick"><span>Set next due:</span><button onclick="vaccSetNext(6)">+6 mo</button><button onclick="vaccSetNext(12)">+1 yr</button><button onclick="vaccSetNext(36)">+3 yr</button></div>'
+    +'<div class="usda-key-hint" style="margin:10px 0 4px">Clinic / notes (optional)</div><input type="text" id="dlgVNote" class="usda-key-input" maxlength="80" placeholder="e.g. clinic name, lot number" value="'+escapeHtml(rec?rec.note||"":"")+'">',
+    [{label:rec?"Save":"Add vaccine",cls:"save-btn",fn:function(v,vals){
+      var nm=vals.dlgVName==="Other" ? (vals.dlgVOther||"").trim() : vals.dlgVName;
+      if(!nm){ dlgInfo("Name needed","Type the vaccine name."); return; }
+      if(!vDate(vals.dlgVGiven)){ dlgInfo("Date needed","Pick the date the vaccine was given."); return; }
+      var next=vDate(vals.dlgVNext)?vals.dlgVNext:"";
+      if(next && next<=vals.dlgVGiven){ dlgInfo("Check the dates","The next due date has to be after the date given."); return; }
+      if(rec){ rec.name=nm; rec.given=vals.dlgVGiven; rec.next=next; rec.note=(vals.dlgVNote||"").trim(); }
+      else vaccines.push({id:medUid(),name:nm,given:vals.dlgVGiven,next:next,note:(vals.dlgVNote||"").trim(),created:Date.now()});
+      saveVaccines(); medRefresh();
+    }},{label:"Cancel"}]);
+}
+function vaccRemove(id){
+  var rec=null; vaccines.forEach(function(v){ if(v.id===id) rec=v; });
+  if(!rec) return;
+  dlgConfirm("Delete this record?",escapeHtml(rec.name)+" &mdash; given "+vFmt(rec.given),"Delete",function(){
+    vaccines=vaccines.filter(function(v){return v.id!==id;}); saveVaccines(); medRefresh();
+  });
+}
+function vaccVetText(){
+  var nm=(petName&&(""+petName).trim())?(""+petName).trim():"Dog";
+  var lines=[nm+" - vaccine record"+(petBreed?" ("+petBreed+")":"")+(petDob?", born "+vFmt(petDob):"")+" (as of "+vFmt(vIso(new Date()))+")",""];
+  var list=vaccines.slice().sort(function(a,b){ return a.name<b.name?-1:a.name>b.name?1:(a.given<b.given?1:-1); });
+  if(!list.length) lines.push("(no vaccines recorded)");
+  list.forEach(function(v){ lines.push(v.name+": given "+vFmt(v.given)+(v.next?", next due "+vFmt(v.next):"")+(v.note?" ("+v.note+")":"")); });
+  return lines.join("\n");
+}
+function vaccCopy(){
+  var txt=vaccVetText();
+  var box=function(){ dlgShow("Vaccine record",'<div class="usda-key-hint" style="margin-bottom:6px">Select all, copy, and paste where you need it (groomer, boarding, vet).</div><textarea readonly class="usda-snippet" style="min-height:180px" onfocus="this.select()">'+escapeHtml(txt)+'</textarea>',[{label:"Close",cls:"save-btn"}]); };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ dlgInfo("Copied","The vaccine record is copied."); },box); return; } }catch(e){}
+  box();
+}
+// Real phone reminders: a calendar file with alerts 7 days before and the morning of
+function icsEsc(t){ return (""+t).replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
+function vaccIcs(recs){
+  var nm=(petName&&(""+petName).trim())?(""+petName).trim():"Dog";
+  var now=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CANINEos//Vaccines//EN","CALSCALE:GREGORIAN"];
+  recs.forEach(function(r){
+    var d=vDate(r.next); if(!d) return;
+    var e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+    var f=function(x){ return x.getFullYear()+("0"+(x.getMonth()+1)).slice(-2)+("0"+x.getDate()).slice(-2); };
+    var title=nm+" - "+r.name+" vaccine due";
+    L.push("BEGIN:VEVENT","UID:vacc-"+r.id+"@canineos","DTSTAMP:"+now,"DTSTART;VALUE=DATE:"+f(d),"DTEND;VALUE=DATE:"+f(e),
+      "SUMMARY:"+icsEsc(title),"DESCRIPTION:"+icsEsc("Last given "+vFmt(r.given)+". Confirm timing with your vet."),
+      "BEGIN:VALARM","TRIGGER:-P7D","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(title+" in 7 days"),"END:VALARM",
+      "BEGIN:VALARM","TRIGGER:PT9H","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(title+" today"),"END:VALARM","END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  return L.join("\r\n");
+}
+function vaccToCalendar(id){
+  var recs=id ? vaccines.filter(function(v){return v.id===id;}) : vCurrent();
+  recs=recs.filter(function(r){return r.next;});
+  if(!recs.length){ dlgInfo("Nothing to add","Add a next due date first."); return; }
+  var txt=vaccIcs(recs);
+  try{
+    var file=new File([txt],"canineos-vaccines.ics",{type:"text/calendar"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file],title:"Vaccine reminders"}).catch(function(){}); return; }
+  }catch(e){}
+  try{
+    var blob=new Blob([txt],{type:"text/calendar"}), a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download="canineos-vaccines.ics"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} },4000);
+  }catch(e){ dlgInfo("Couldn't create the file","Your browser blocked the download. Add the due dates to your calendar by hand."); }
+}
+function vaccRecHtml(r,full){
+  var st=vStatus(r);
+  return '<div class="med-item vacc-'+st.cls+'"><div class="med-name">'+escapeHtml(r.name)+' <span class="vacc-chip '+st.cls+'">'+st.txt+'</span></div>'
+    +'<div class="med-meta">Given <b>'+vFmt(r.given)+'</b>'+(r.next?' &middot; Next due <b>'+vFmt(r.next)+'</b>':'')+'</div>'
+    +(r.note?'<div class="med-meta">'+escapeHtml(r.note)+'</div>':'')
+    +(full?'<div class="med-links"><span onclick="vaccDialog(\''+r.id+'\')">Edit</span>'+(r.next?'<span onclick="vaccToCalendar(\''+r.id+'\')">&#128197; Add to calendar</span>':'')+'<span class="bad" onclick="vaccRemove(\''+r.id+'\')">Delete</span></div>':'')
+    +'</div>';
+}
+function buildVaccinesCard(){
+  var name=(petName&&(""+petName).trim())?escapeHtml(petName):"your dog";
+  var cur=vCurrent();
+  var h='<div class="guide-card"><div class="guide-title">&#128137; Vaccines</div>'
+    +'<div class="usda-key-hint" style="margin-bottom:10px">Record each vaccine '+name+' gets, the date given, and the next due date from your vet\'s paperwork. The app flags anything due within '+VACC_SOON_DAYS+' days on Home. For alerts that reach your phone even when the app is closed, add the due dates to your calendar.</div>';
+  if(!cur.length) h+='<div class="usda-key-hint" style="margin-bottom:10px">No vaccines recorded yet.</div>';
+  cur.forEach(function(r){ h+=vaccRecHtml(r,true); });
+  h+='<button class="save-btn" onclick="vaccDialog(null)">+ Add a vaccine</button>';
+  if(cur.some(function(r){return r.next;})) h+='<button class="addins-btn" style="margin-top:8px" onclick="vaccToCalendar(null)">&#128197; Add all due dates to my calendar</button>';
+  var older=vaccines.filter(function(v){ return cur.indexOf(v)<0; }).sort(function(a,b){ return a.given<b.given?1:-1; });
+  if(older.length){
+    h+='<div class="guide-section" style="margin-top:14px">Earlier shots</div>';
+    older.forEach(function(v){
+      h+='<div class="med-hist-row"><span class="med-time" style="width:96px">'+vFmt(v.given)+'</span><span class="med-hist-main"><b>'+escapeHtml(v.name)+'</b>'+(v.note?'<div class="med-meta">'+escapeHtml(v.note)+'</div>':'')+'</span>'
+        +'<span class="fp-del" title="Delete" onclick="vaccRemove(\''+v.id+'\')">&times;</span></div>';
+    });
+  }
+  if(vaccines.length) h+='<button class="addins-btn" style="margin-top:10px" onclick="vaccCopy()">Copy vaccine record</button>';
+  return h+'</div>';
+}
+function buildHomeVaccineCard(){
+  var due=vDueList();
+  if(!due.length) return "";
+  var h='<div class="today-card" style="border-left:4px solid '+(due.some(function(r){return vStatus(r).k==="over";})?'#f87171':'#c8933a')+'"><div class="today-head"><span class="today-title">Vaccines</span><span class="home-profile-edit" onclick="showTab(\'care\')">Details</span></div>';
+  due.forEach(function(r){
+    var st=vStatus(r);
+    h+='<div class="med-item" style="border:none;padding:6px 0 2px"><div class="med-name">'+escapeHtml(r.name)+' <span class="vacc-chip '+st.cls+'">'+st.txt+'</span></div>'
+      +'<div class="med-meta">Due <b>'+vFmt(r.next)+'</b></div></div>';
+  });
+  return h+'</div>';
+}
+
 function renderCare(){
   var ds=dateKey(curYear,curMonth,curDay);
   var name=petName?escapeHtml(petName):"your dog";
-  var html="";
+  var html=buildMedsCard()+buildVaccinesCard();
 
   // Daily check-in
   var rec=symptomsLog[ds]||{};
@@ -7755,6 +8158,8 @@ function renderHome(){
 
   html+=dogSetUp() ? buildTodayFeedingCard(ds) : buildSetupCard();
 
+  html+=buildHomeVaccineCard();
+  html+=buildHomeMedCard();
   html+=buildHomeWalkCard();
 
   var lowItems=lowFreezerItems();
@@ -7771,7 +8176,7 @@ function renderHome(){
     +'<button class="home-nav-tile" onclick="showTab(\'walks\')"><span class="home-nav-icon">'+icon("route")+'</span><span>Walks</span></button>'
     +'<button class="home-nav-tile" onclick="showTab(\'nutrition\')"><span class="home-nav-icon">'+icon("dashboard-grid")+'</span><span>Nutrition</span></button>'
     +'<button class="home-nav-tile" onclick="showTab(\'plan\')"><span class="home-nav-icon">'+icon("file-document")+'</span><span>Meal Plan</span></button>'
-    +'<button class="home-nav-tile" onclick="showTab(\'care\')"><span class="home-nav-icon">'+icon("approval-square")+'</span><span>Health &amp; Weight</span></button>'
+    +'<button class="home-nav-tile" onclick="showTab(\'care\')"><span class="home-nav-icon">'+icon("approval-square")+'</span><span>Health &amp; Meds</span></button>'
     +'<button class="home-nav-tile" onclick="showTab(\'guide\')"><span class="home-nav-icon">'+icon("bulleted-list")+'</span><span>Guide</span></button>'
     +'<button class="home-nav-tile" onclick="showTab(\'utilities\')"><span class="home-nav-icon">'+icon("terminal-code")+'</span><span>Utilities</span></button>'
     +'<button class="home-nav-tile" onclick="showTab(\'settings\')"><span class="home-nav-icon">'+icon("settings-gear")+'</span><span>Settings</span></button>'
@@ -7880,7 +8285,7 @@ function renderGuide(){
     +'<div class="guide-item">&bull; <strong>Nutritional Targets &amp; Meal Plan</strong> &mdash; AAFCO 2023 + NRC 2006 targets and the 4-week rotation</div>'
     +'<div class="guide-item">&bull; <strong>Feeding Schedule</strong> &mdash; your daily AM/PM meals, swaps, and feeding history</div>'
     +'<div class="guide-item">&bull; <strong>Nutrition</strong> &mdash; how your dog\'s actual intake compares to the AAFCO 2023 / NRC 2006 targets</div>'
-    +'<div class="guide-item">&bull; <strong>Health &amp; Weight</strong> &mdash; daily symptom check-ins, weight trend, and when-to-call-the-vet guidance</div>'
+    +'<div class="guide-item">&bull; <strong>Health &amp; Meds</strong> &mdash; medication log with dose times, vaccine records with due-date reminders, daily symptom check-ins, weight trend, and when-to-call-the-vet guidance</div>'
     +'<div class="guide-item">&bull; <strong>Walks</strong> &mdash; GPS walk tracker, walk history, and a link for your dog walker to log walks from their own phone</div>'
     +'<div class="guide-item">&bull; <strong>Utilities</strong> &mdash; install the app, safe food reference, recipe box, freezer inventory, export/import (each is a drop-down)</div>'
     +'<div class="guide-item">&bull; <strong>Settings</strong> (gear icon, top right) &mdash; Dog Profile, food preferences, preferred units (US or metric), and your USDA API key</div>'
@@ -8076,9 +8481,109 @@ function renderGuide(){
 }
 
 // Dog Profile card (calculator, allergies, health notes). Lives on the Settings page.
+// ── DOG PROFILE: date of birth + breed (breed is picked on a spinning wheel) ──
+var petDob="", petBreed="";
+try{ petDob=localStorage.getItem("mya_pet_dob")||""; }catch(e){}
+try{ petBreed=localStorage.getItem("mya_pet_breed")||""; }catch(e){}
+var BREEDS=["Mixed breed","Unknown / rescue","Affenpinscher","Afghan Hound","Airedale Terrier","Akita","Alaskan Malamute","American Bulldog","American Eskimo Dog","American Pit Bull Terrier","American Staffordshire Terrier","Anatolian Shepherd","Australian Cattle Dog","Australian Shepherd","Basenji","Basset Hound","Beagle","Bearded Collie","Belgian Malinois","Belgian Sheepdog","Bernese Mountain Dog","Bichon Frise","Black and Tan Coonhound","Bloodhound","Border Collie","Border Terrier","Borzoi","Boston Terrier","Bouvier des Flandres","Boxer","Boykin Spaniel","Briard","Brittany","Brussels Griffon","Bull Terrier","Bulldog (English)","Bullmastiff","Cairn Terrier","Cane Corso","Cardigan Welsh Corgi","Cavalier King Charles Spaniel","Chesapeake Bay Retriever","Chihuahua","Chinese Crested","Chinese Shar-Pei","Chow Chow","Cocker Spaniel","Collie","Coton de Tulear","Dachshund","Dalmatian","Doberman Pinscher","Dogo Argentino","English Cocker Spaniel","English Setter","English Springer Spaniel","Flat-Coated Retriever","French Bulldog","German Pinscher","German Shepherd","German Shorthaired Pointer","German Wirehaired Pointer","Giant Schnauzer","Golden Retriever","Goldendoodle","Gordon Setter","Great Dane","Great Pyrenees","Greater Swiss Mountain Dog","Greyhound","Havanese","Irish Setter","Irish Terrier","Irish Wolfhound","Italian Greyhound","Jack Russell Terrier","Japanese Chin","Keeshond","Kerry Blue Terrier","Labradoodle","Labrador Retriever","Lhasa Apso","Maltese","Maltipoo","Mastiff","Miniature Pinscher","Miniature Schnauzer","Newfoundland","Norfolk Terrier","Norwegian Elkhound","Norwich Terrier","Nova Scotia Duck Tolling Retriever","Old English Sheepdog","Papillon","Parson Russell Terrier","Pekingese","Pembroke Welsh Corgi","Pit Bull Mix","Pointer","Pomeranian","Poodle (Miniature)","Poodle (Standard)","Poodle (Toy)","Portuguese Water Dog","Pug","Puggle","Rat Terrier","Redbone Coonhound","Rhodesian Ridgeback","Rottweiler","Saint Bernard","Saluki","Samoyed","Schipperke","Scottish Terrier","Shetland Sheepdog","Shiba Inu","Shih Tzu","Siberian Husky","Silky Terrier","Soft Coated Wheaten Terrier","Staffordshire Bull Terrier","Standard Schnauzer","Tibetan Mastiff","Tibetan Terrier","Vizsla","Weimaraner","Welsh Terrier","West Highland White Terrier","Whippet","Wire Fox Terrier","Yorkshire Terrier","Other (type it in)"];
+function dogAgeParts(){
+  if(!petDob) return null;
+  var m=petDob.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return null;
+  var b=new Date(+m[1],+m[2]-1,+m[3]), n=new Date();
+  if(b>n) return null;
+  var months=(n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth());
+  if(n.getDate()<b.getDate()) months--;
+  if(months<0) months=0;
+  return {months:months, years:Math.floor(months/12), rem:months%12, days:Math.floor((n-b)/86400000)};
+}
+function dogAgeText(){
+  var a=dogAgeParts(); if(!a) return "";
+  if(a.months<3) return Math.max(1,Math.floor(a.days/7))+" wk";
+  if(a.months<24) return a.months+" mo";
+  return a.years+" yr"+(a.rem?" "+a.rem+" mo":"");
+}
+function savePetDob(v){
+  petDob=v||"";
+  try{ localStorage.setItem("mya_pet_dob",petDob); }catch(e){}
+  updateHeaderSub();
+  var el=document.getElementById("dobAgeLine"); if(el) el.innerHTML=dobAgeLineHtml();
+}
+function dobAgeLineHtml(){
+  var a=dogAgeParts(), t=dogAgeText();
+  if(!a) return petDob ? "Enter a date in the past." : "Tap the field to pick the date. An estimate is fine for a rescue.";
+  var h="Age: <b>"+t+"</b>";
+  if(a.months<12) h+=" &mdash; puppies have different nutrition needs than adults. Talk to your vet about what to feed.";
+  else if(a.years>=7) h+=" &mdash; senior dogs often need adjusted diets. Check with your vet.";
+  return h;
+}
+function savePetBreed(v){
+  petBreed=v||"";
+  try{ localStorage.setItem("mya_pet_breed",petBreed); }catch(e){}
+  updateHeaderSub();
+  var b=document.getElementById("breedBtnText"); if(b) b.textContent=petBreed||"Spin to choose a breed";
+}
+// Rolodex-style breed wheel: scroll-snap list, centered row is the selection
+var WHEEL_H=38;
+function breedWheelRender(list){
+  window._breedList=list;
+  var w=document.getElementById("breedWheel"); if(!w) return;
+  var pad='<div style="height:'+(2*WHEEL_H)+'px;flex:none"></div>', h=pad;
+  for(var i=0;i<list.length;i++) h+='<div class="wheel-item" data-i="'+i+'" onclick="breedWheelGo('+i+')">'+escapeHtml(list[i])+'</div>';
+  w.innerHTML=h+pad;
+  var idx=Math.max(0,list.indexOf(petBreed));
+  window._breedIdx=idx;
+  w.scrollTop=idx*WHEEL_H;
+  breedWheelScroll();
+}
+function breedWheelGo(i){ var w=document.getElementById("breedWheel"); if(w) w.scrollTo({top:i*WHEEL_H,behavior:"smooth"}); }
+function breedWheelScroll(){
+  var w=document.getElementById("breedWheel"); if(!w) return;
+  var list=window._breedList||[], idx=Math.round(w.scrollTop/WHEEL_H);
+  idx=Math.max(0,Math.min(list.length-1,idx));
+  window._breedIdx=idx;
+  var items=w.querySelectorAll(".wheel-item");
+  for(var i=0;i<items.length;i++){
+    var d=Math.abs(i-idx);
+    items[i].className="wheel-item"+(d===0?" sel":d===1?" d1":d===2?" d2":"");
+  }
+}
+function breedWheelFilter(q){
+  q=(q||"").toLowerCase().trim();
+  var list=q ? BREEDS.filter(function(b){return b.toLowerCase().indexOf(q)>=0;}) : BREEDS;
+  if(!list.length) list=["No match"];
+  breedWheelRender(list);
+}
+function openBreedWheel(){
+  dlgShow("Breed",
+    '<div class="usda-key-hint" style="margin-bottom:6px">Spin the wheel and stop on the breed, or type to narrow the list.</div>'
+    +'<input type="text" id="dlgBreedFilter" class="usda-key-input" placeholder="Type to search&hellip;" oninput="breedWheelFilter(this.value)" style="margin-bottom:8px">'
+    +'<div class="wheel-box"><div class="wheel-band"></div><div id="breedWheel" class="wheel" onscroll="breedWheelScroll()"></div></div>',
+    [{label:"Select",cls:"save-btn",fn:function(){
+      var v=(window._breedList||[])[window._breedIdx||0];
+      if(!v || v==="No match") return;
+      if(v==="Other (type it in)"){
+        dlgAsk("Breed","Type your dog's breed (or mix).","e.g. Lab / Husky mix","Save",function(t){ t=(t||"").trim(); if(t){ savePetBreed(t); } });
+        return;
+      }
+      savePetBreed(v);
+    }},{label:"Clear breed",fn:function(){ savePetBreed(""); }},{label:"Cancel"}]);
+  breedWheelRender(BREEDS);
+}
+function buildIdentityHtml(){
+  var today=new Date(), p=function(n){return n<10?"0"+n:""+n;};
+  var maxd=today.getFullYear()+"-"+p(today.getMonth()+1)+"-"+p(today.getDate());
+  return '<div class="guide-section">Breed &amp; Birthday</div>'
+    +'<div class="calc-row"><label class="calc-label">Breed</label>'
+    +'<button class="breed-btn" onclick="openBreedWheel()"><span id="breedBtnText">'+(petBreed?escapeHtml(petBreed):"Spin to choose a breed")+'</span><span class="breed-caret">&#9662;</span></button></div>'
+    +'<div class="calc-row"><label class="calc-label">Date of birth</label>'
+    +'<input type="date" id="dobInput" class="calc-input" value="'+escapeHtml(petDob)+'" max="'+maxd+'" onchange="savePetDob(this.value)"></div>'
+    +'<div class="usda-key-hint" id="dobAgeLine" style="margin:2px 0 14px">'+dobAgeLineHtml()+'</div>';
+}
+
 function buildDogProfileCardHtml(){
   return '<div class="guide-card" id="dog-profile-card">'
     +'<div class="guide-title">'+icon("profile-user",16)+' Dog Profile</div>'
+    +buildIdentityHtml()
 
     +'<div class="guide-section">Daily Calorie &amp; Feeding Calculator</div>'
     +'<div class="calc-formula">RER = 70 &times; (weight in kg)<sup>0.75</sup><br>MER = RER &times; activity factor</div>'
@@ -8618,8 +9123,10 @@ var EXPORT_CATEGORIES = [
   { id:"suppchecks",   label:"Supplement Checkboxes (eggshell, herb cube, etc.)",keys:["mya_supp_checks"] },
   { id:"customaddins", label:"Custom Ingredients Added via USDA Lookup",         keys:["mya_custom_addins"] },
   { id:"products",     label:"My Recipe Box (custom products) &amp; product servings logged", keys:["mya_custom_products","mya_products_log"] },
-  { id:"petsettings",  label:"Pet Name, Photo &amp; Calculator Settings",       keys:["mya_pet_name","mya_pet_photo","mya_calc_state","mya_food_prefs"] },
+  { id:"petsettings",  label:"Pet Name, Photo &amp; Calculator Settings",       keys:["mya_pet_name","mya_pet_photo","mya_calc_state","mya_food_prefs","mya_pet_dob","mya_pet_breed"] },
+  { id:"vaccines",     label:"Vaccine records",                                 keys:["mya_vaccines"] },
   { id:"walks",        label:"Dog Walks (GPS routes &amp; history)",            keys:["mya_walks"] },
+  { id:"meds",         label:"Medications &amp; dose log",                      keys:["mya_meds","mya_med_log"] },
   { id:"usdakey",      label:"USDA API Key",                                    keys:["mya_usda_key"] }
 ];
 
