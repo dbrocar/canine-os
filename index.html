@@ -632,6 +632,7 @@ body{background:linear-gradient(180deg,#0a0f1a,#0d1526);background-attachment:fi
 .gfx-foot{font-size:11px;color:#9fb3cc;margin:10px 0 6px;text-align:center;}
 .gfx-legend{display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:12px;color:#aebfd6;}
 .gfx-legend b{display:block;font-size:13px;color:#e8eef7;}
+.file-pick{display:block;text-align:center;cursor:pointer;box-sizing:border-box;}
 </style>
 </head>
 <body>
@@ -640,7 +641,7 @@ body{background:linear-gradient(180deg,#0a0f1a,#0d1526);background-attachment:fi
   <div class="header-top" style="padding-bottom:12px">
     <button class="back-home-btn" id="backHomeBtn" onclick="showTab('home')" style="visibility:hidden">&#8592; Home</button>
     <div style="flex:1;min-width:0;text-align:center">
-      <div class="app-title">CANINE<span style="color:#e8eef7">os</span> <span class="version-tag">v.101</span></div>
+      <div class="app-title">CANINE<span style="color:#e8eef7">os</span> <span class="version-tag">v.102</span></div>
       <div class="app-tagline">Precision Feeding, Automated</div>
     </div>
     <button class="back-home-spacer gear-btn" id="backHomeSpacer" onclick="showTab('settings')" aria-label="Settings"></button>
@@ -4822,10 +4823,12 @@ function renderUtilities(){
     +'</div>'
     +'<div class="recipe-divider" style="margin:18px 0"></div>'
     +'<div class="guide-section">Import</div>'
-    +'<div class="usda-key-hint" style="margin-bottom:10px">Paste previously exported data below. Only the categories checked above will be imported.</div>'
-    +'<textarea id="importInput" class="usda-snippet" placeholder="Paste exported data here..." style="min-height:90px"></textarea>'
-    +'<button class="save-btn" onclick="applyImport()">Import Selected Data</button>'
-    +'<div id="importStatus" class="usda-status" style="margin-top:8px"></div>');
+    +'<div class="usda-key-hint" style="margin-bottom:10px">Pick the backup file you saved earlier and everything in it is restored to the dog you are currently on.</div>'
+    +'<label class="save-btn file-pick">&#128194; Choose backup file<input type="file" accept=".json,.txt,application/json,text/plain" onchange="importFromFile(this)" style="display:none"></label>'
+    +'<div id="importStatus" class="usda-status" style="margin-top:8px"></div>'
+    +'<details class="fp-cat" style="margin-top:10px"><summary><span>Or paste the backup text instead</span></summary>'
+    +'<div style="padding:0 12px 12px"><textarea id="importInput" class="usda-snippet" placeholder="Paste exported data here..." style="min-height:90px"></textarea>'
+    +'<button class="addins-btn" onclick="applyImport()">Import Pasted Data</button></div></details>');
 
   document.getElementById("page-utilities").innerHTML=html;
   styleTitleIcons("#page-utilities .guide-title");
@@ -4968,7 +4971,9 @@ var EXPORT_CATEGORIES = [
   { id:"suppchecks",   label:"Supplement Checkboxes (eggshell, herb cube, etc.)",keys:["mya_supp_checks"] },
   { id:"customaddins", label:"Custom Ingredients Added via USDA Lookup",         keys:["mya_custom_addins"] },
   { id:"products",     label:"My Recipe Box (custom products) &amp; product servings logged", keys:["mya_custom_products","mya_products_log"] },
-  { id:"petsettings",  label:"Pet Name, Photo &amp; Calculator Settings",       keys:["mya_pet_name","mya_pet_photo","mya_calc_state","mya_food_prefs","mya_pet_dob","mya_pet_breed"] },
+  { id:"petsettings",  label:"Pet profile (name, photo, breed, weight, allergies)",       keys:["mya_pet_name","mya_pet_photo","mya_calc_state","mya_food_prefs","mya_pet_dob","mya_pet_breed","mya_dog_allergies","mya_dog_health_notes","mya_selected_proteins"] },
+  { id:"healthlogs",   label:"Weight log &amp; symptom check-ins",              keys:["mya_weight_log","mya_symptoms"] },
+  { id:"kitchen",      label:"Freezer inventory &amp; shopping checks",         keys:["mya_freezer","mya_shopping_checks"] },
   { id:"vaccines",     label:"Vaccine records",                                 keys:["mya_vaccines"] },
   { id:"walks",        label:"Dog Walks (GPS routes &amp; history)",            keys:["mya_walks"] },
   { id:"meds",         label:"Medications &amp; dose log",                      keys:["mya_meds","mya_med_log"] },
@@ -5081,43 +5086,59 @@ function downloadExportFile(){
   document.getElementById("exportStatus").innerHTML="Download started!";
 }
 
+// Import: read the chosen backup file, show what it contains, then restore it
+function importStatusMsg(msg,err){
+  var st=document.getElementById("importStatus");
+  if(st){ st.className="usda-status"+(err?" err":""); st.innerHTML=msg; }
+}
+function importFromFile(inp){
+  var f=inp.files && inp.files[0];
+  if(!f) return;
+  if(f.size>20*1024*1024){ importStatusMsg("That file is too large to be a CANINEos backup.",true); inp.value=""; return; }
+  var rd=new FileReader();
+  rd.onload=function(){ importConfirm(String(rd.result||""),f.name); try{inp.value="";}catch(e){} };
+  rd.onerror=function(){ importStatusMsg("Couldn't read that file. Try choosing it again.",true); };
+  rd.readAsText(f);
+}
 function applyImport(){
   var ta=document.getElementById("importInput");
-  var status=document.getElementById("importStatus");
-  var raw=ta.value.trim();
-  if(!raw){
-    status.className="usda-status err"; status.innerHTML="Paste exported data first.";
-    return;
-  }
+  var raw=ta?ta.value.trim():"";
+  if(!raw){ importStatusMsg("Paste exported data first.",true); return; }
+  importConfirm(raw,"pasted data");
+}
+function importConfirm(raw,name){
   var data;
-  try{ data=JSON.parse(raw); }catch(e){
-    status.className="usda-status err"; status.innerHTML="That doesn't look like valid exported data.";
-    return;
+  try{ data=JSON.parse(raw); }catch(e){ importStatusMsg("That doesn't look like a CANINEos backup file.",true); return; }
+  if(!data || typeof data!=="object" || data instanceof Array){ importStatusMsg("That doesn't look like a CANINEos backup file.",true); return; }
+  var found=[];
+  for(var i=0;i<EXPORT_CATEGORIES.length;i++){
+    var c=EXPORT_CATEGORIES[i], n=0;
+    for(var j=0;j<c.keys.length;j++) if(data.hasOwnProperty(c.keys[j])) n++;
+    if(n) found.push(c.label);
   }
-
-  var importedCount=0;
+  if(!found.length){ importStatusMsg("That file doesn't contain any CANINEos data.",true); return; }
+  var dog=(petName&&(""+petName).trim())?escapeHtml(petName):"the current dog";
+  dlgConfirm("Restore this backup?",
+    '<div style="margin-bottom:6px"><b>'+escapeHtml(name)+'</b> contains:</div>'
+    +'<ul style="margin:0 0 8px 18px;padding:0">'+found.map(function(l){return '<li>'+l+'</li>';}).join("")+'</ul>'
+    +'This replaces the matching data for <b>'+dog+'</b>. Anything not in the file is left alone.',
+    "Restore",function(){ doImportData(data); });
+}
+function doImportData(data){
+  var count=0;
   for(var i=0;i<EXPORT_CATEGORIES.length;i++){
     var c=EXPORT_CATEGORIES[i];
-    var el=document.getElementById("cat_"+c.id);
-    if(el && el.checked){
-      for(var j=0;j<c.keys.length;j++){
-        var k=c.keys[j];
-        if(data.hasOwnProperty(k)){
-          try{ localStorage.setItem(k,data[k]); importedCount++; }catch(e){}
-        }
+    for(var j=0;j<c.keys.length;j++){
+      var k=c.keys[j];
+      if(data.hasOwnProperty(k)){
+        var v=data[k]; if(typeof v!=="string") v=JSON.stringify(v);
+        try{ localStorage.setItem(k,v); count++; }catch(e){}
       }
     }
   }
-
-  if(importedCount===0){
-    status.className="usda-status err"; status.innerHTML="Nothing matched the selected categories.";
-    return;
-  }
-
-  reloadAllStateFromStorage();
-  renderGuide();
-  var newStatus=document.getElementById("importStatus");
-  if(newStatus){ newStatus.className="usda-status"; newStatus.innerHTML="Imported successfully!"; }
+  if(!count){ importStatusMsg("Nothing could be restored.",true); return; }
+  importStatusMsg("&#10003; Restored "+count+" item"+(count===1?"":"s")+". Reloading&hellip;");
+  setTimeout(function(){ try{ location.reload(); }catch(e){ reloadAllStateFromStorage(); renderGuide(); } },700);
 }
 
 function reloadAllStateFromStorage(){
