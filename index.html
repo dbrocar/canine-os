@@ -648,6 +648,19 @@ body{background:linear-gradient(180deg,#0a0f1a,#0d1526);background-attachment:fi
 .home-more>summary:after{content:"  \25BE";color:#22d3ee;}
 .page{padding-bottom:96px!important;}
 .autosave-pill{bottom:76px!important;}
+.guide-title,.section-title,.summary-title,.modal-title,.today-title,.home-hero-title{font-size:24px!important;line-height:1.2;}
+.home-more>summary{font-size:22px!important;}
+.usda-key-hint,.home-profile-sub,.home-hero-sub,.summary-sub,.date-sub,.app-sub,.walk-hist-sub,.today-date,.med-meta,.fp-note,.calc-note,.ratio-note,.addl-empty{font-size:18px!important;line-height:1.45;}
+/* Home profile: photo on the right, one third of the width */
+.home-profile-card{flex-direction:row-reverse;align-items:center;gap:14px;padding:14px;}
+.home-profile-photo{flex:0 0 33%;width:33%;height:auto;aspect-ratio:1/1;min-height:0;max-height:none;border-radius:12px;}
+.home-profile-photo .pet-photo-placeholder{font-size:44px;}
+.home-profile-info{flex:1;min-width:0;}
+.home-profile-info .pet-name-input{font-size:24px;}
+.home-profile-edit{font-size:13px;}
+.onb-slide-wrap{min-height:260px;}
+.app-tagline{white-space:nowrap;letter-spacing:0;}
+.home-profile-card .home-profile-sub{font-size:15px!important;}
 </style>
 </head>
 <body>
@@ -656,7 +669,7 @@ body{background:linear-gradient(180deg,#0a0f1a,#0d1526);background-attachment:fi
   <div class="header-top" style="padding-bottom:12px">
     <button class="back-home-btn" id="backHomeBtn" onclick="showTab('home')" style="visibility:hidden">&#8592; Home</button>
     <div style="flex:1;min-width:0;text-align:center">
-      <div class="app-title">CANINE<span style="color:#e8eef7">os</span> <span class="version-tag">v.106</span></div>
+      <div class="app-title">CANINE<span style="color:#e8eef7">os</span> <span class="version-tag">v.107</span></div>
       <div class="app-tagline">Precision Feeding, Automated</div>
     </div>
     <button class="back-home-spacer gear-btn" id="backHomeSpacer" onclick="showTab('settings')" aria-label="Settings"></button>
