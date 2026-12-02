@@ -743,7 +743,7 @@ body{background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachm
   <div class="header-top" style="padding-bottom:12px">
     <button class="back-home-btn" id="backHomeBtn" onclick="showTab('home')" style="visibility:hidden">&#8592; Home</button>
     <div style="flex:1;min-width:0;text-align:center">
-      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.112</span></div>
+      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.113</span></div>
       <div class="app-tagline">Precision Feeding, Automated</div>
     </div>
     <button class="back-home-spacer gear-btn" id="backHomeSpacer" onclick="showTab('settings')" aria-label="Settings"></button>
@@ -2641,31 +2641,57 @@ function pfPhotosSave(o){ try{ localStorage.setItem("mya_pf_photos",JSON.stringi
 
 // Pull numbers out of text read from a label photo. Pure function (tested).
 function parseLabelText(text){
-  var t=" "+String(text||"").toLowerCase().replace(/[–—]/g,"-").replace(/\s+/g," ")+" ";
+  var t=" "+String(text||"").toLowerCase().replace(/[–—]/g,"-").replace(/[|]/g," ").replace(/\s+/g," ")+" ";
   var out={};
   var N="([0-9]{1,3}(?:[.,][0-9]{1,3})?)";
+  var STOP="(?:(?!crude|moisture|linoleic|alpha|omega|calcium|phosph|sodium|potass|magnes|zinc|iron|copper|seleni|vitamin)[^0-9%]){0,40}?";
   function pct(key,names){
     for(var i=0;i<names.length;i++){
-      var m=new RegExp(names[i]+"[^0-9%]{0,40}?"+N+"\\s*%").exec(t);
+      var m=new RegExp(names[i]+STOP+N+"\\s*%").exec(t);
       if(m){ out[key]=m[1].replace(",","."); return; }
     }
   }
+  // Column layouts (all names first, then all values): match names to values in order.
+  var ga=/guaranteed analysis(.{20,1800}?)(?:not recognized|ingredients|calorie|$)/.exec(t);
+  var colMacro=false, colMicro=false, microZip=null;
+  if(ga){
+    var g=ga[1], names=[], npos=[], re=/crude protein|crude fat|crude fib(?:er|re)|moisture|linoleic acid|alpha[- ]linolenic acid|omega-6[a-z ]*|omega-3[a-z ]*|calcium|phosphorus/g, mm;
+    while((mm=re.exec(g))){ names.push(mm[0]); npos.push(mm.index); }
+    var vals=[], vpos=[], rv=/(?:min|max)\.?\s*([0-9]+(?:\.[0-9]+)?)\s*%/g, vm;
+    while((vm=rv.exec(g))){ vals.push(vm[1]); vpos.push(vm.index); }
+    var keyOf=function(n){ return n.indexOf("protein")>=0?"protein":n.indexOf("crude fat")>=0?"fat":n.indexOf("fib")>=0?"fiber":n.indexOf("moist")>=0?"moisture":(n.indexOf("alpha")>=0||n.indexOf("omega-3")>=0)?"omega3":(n.indexOf("linoleic")>=0||n.indexOf("omega-6")>=0)?"omega6":n.indexOf("calcium")>=0?"calcium":"phosphorus"; };
+    colMacro = names.length>=2 && vals.length>=names.length && npos[1]<vpos[0];
+    if(colMacro) names.forEach(function(n,i){ out[keyOf(n)]=vals[i]; });
+    var mn=[], mp=[], rm=/zinc|iron|copper|seleni(?:um)?|vitamin a|vitamin d3?|vitamin e|l-carnitine/g;
+    while((mm=rm.exec(g))){ mn.push(mm[0]); mp.push(mm.index); }
+    var mv=[], mvp=[], rx=/(?:min|max)\.?\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:mg|iu)\s*\/\s*kg/g;
+    while((vm=rx.exec(g))){ mv.push(vm[1].replace(/,/g,"")); mvp.push(vm.index); }
+    colMicro = mn.length>=2 && mv.length>=mn.length && mp[1]<mvp[0];
+    if(colMicro){
+      var mk={"zinc":"zinc","iron":"iron","copper":"copper","selenium":"selenium","seleni":"selenium","vitamin a":"vitA","vitamin d":"vitD","vitamin d3":"vitD","vitamin e":"vitE"};
+      mn.forEach(function(n,i){ if(mk[n]) out[mk[n]]=mv[i]; });
+    }
+  }
+  if(!colMacro){
   pct("protein",["crude protein"]); pct("fat",["crude fat"]); pct("fiber",["crude fiber","crude fibre"]);
   pct("moisture",["moisture"]); pct("calcium",["calcium"]); pct("phosphorus",["phosphorus"]);
-  pct("omega6",["omega-6 fatty acids","omega 6 fatty acids","omega-6"]); pct("omega3",["omega-3 fatty acids","omega 3 fatty acids","omega-3"]);
+  pct("omega6",["omega-6 fatty acids","omega 6 fatty acids","omega-6","linoleic acid"]); pct("omega3",["omega-3 fatty acids","omega 3 fatty acids","omega-3","alpha-linolenic acid","alpha linolenic acid"]);
   pct("sodium",["sodium"]); pct("potassium",["potassium"]); pct("magnesium",["magnesium"]);
+  }
   function per(key,names,unit){
     for(var i=0;i<names.length;i++){
       var m=new RegExp(names[i]+"[^0-9]{0,40}?([0-9][0-9,]*(?:\\.[0-9]+)?)\\s*"+unit).exec(t);
       if(m){ out[key]=m[1].replace(/,/g,""); return; }
     }
   }
+  if(!colMicro){
   per("zinc",["zinc"],"mg\\s*/\\s*kg"); per("iron",["iron"],"mg\\s*/\\s*kg"); per("copper",["copper"],"mg\\s*/\\s*kg");
   per("selenium",["selenium"],"mg\\s*/\\s*kg");
   per("vitA",["vitamin a"],"iu\\s*/\\s*kg"); per("vitD",["vitamin d3?","vitamin d"],"iu\\s*/\\s*kg"); per("vitE",["vitamin e"],"iu\\s*/\\s*kg");
-  var k=/([0-9],?[0-9]{3})\s*kcal(?:\s*me)?\s*\/\s*kg/.exec(t); if(k) out.kcalkg=k[1].replace(",","");
-  var c=/([0-9]{2,4})\s*kcal(?:\s*me)?\s*\/\s*cup/.exec(t); if(c) out.kcalcup=c[1];
-  var ing=/ingredients\s*:?\s*(.{20,900}?)(?=guaranteed analysis|caloric content|calorie content|feeding guide|feeding directions|$)/.exec(t);
+  }
+  var k=/([0-9],?[0-9]{3})\s*kcal(?:\s*me)?\s*(?:\/|per)\s*kg/.exec(t); if(k) out.kcalkg=k[1].replace(",","");
+  var c=/([0-9]{2,4})\s*kcal(?:\s*me)?\s*(?:\/|per)\s*cup/.exec(t); if(c) out.kcalcup=c[1];
+  var ing=/ingredients\s*:?\s*(.{20,1500}?)(?=guaranteed analysis|caloric content|calorie content|calorie|feeding guide|feeding directions|contains a source|$)/.exec(t);
   if(ing) out.ingredients=ing[1].trim();
   return out;
 }
@@ -2705,8 +2731,12 @@ function pfRender(){
     +'<div style="display:flex;gap:8px;margin:8px 0">'
     +'<label class="save-btn" style="flex:1;text-align:center;margin:0;cursor:pointer">&#128247; Take photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="pfAddPhoto(this)"></label>'
     +'<label class="save-btn" style="flex:1;text-align:center;margin:0;cursor:pointer;background:transparent;color:var(--mu2);border:1px solid rgba(var(--fg-rgb),0.25)">&#128444; Upload<input type="file" accept="image/*" style="display:none" onchange="pfAddPhoto(this)"></label></div>'
-    +'<button class="usda-modal-toggle" style="width:100%;text-align:left;padding:11px 12px;border:1px solid rgba(var(--ac-rgb),0.4);border-radius:8px;background:rgba(var(--ac-rgb),0.08);color:var(--tx)" onclick="pfRead()">&#128269; Read numbers from the photos (needs internet)</button>'
-    +'<div class="usda-status" id="pfStatus">Photos stay on this device. Reading text downloads a text-reader once; it is best-effort &mdash; always check the numbers against the bag.</div>'
+    +'<button class="save-btn" style="width:100%;margin:0 0 6px" onclick="pfRead()">&#128229; Insert from photo</button>'
+    +'<div class="usda-status" id="pfStatus">Insert from photo reads the label text and fills in the form. It downloads a reader the first time (needs internet), is best-effort, and works best on a close, sharp, well-lit photo of just the Guaranteed Analysis. Always check the numbers against the bag.</div>'
+    +'<details class="pf-more" style="margin-top:8px"><summary>No internet, or it missed? Paste label text</summary>'
+    +'<div class="ing-note" style="margin:6px 0">iPhone: open the photo in Photos, touch and hold the label text, tap <b>Copy All</b>, then paste here. Or tap the box and use the keyboard\'s camera <b>Scan Text</b> button on the bag. Works offline.</div>'
+    +'<textarea id="pf_paste" class="note-textarea" style="min-height:70px" placeholder="Paste text from the label&hellip;"></textarea>'
+    +'<button class="save-btn" style="margin-top:6px" onclick="pfFromPaste()">Fill in from text</button></details>'
     +'<div class="ai-row" style="margin-top:10px"><span class="ai-name">Food name</span></div>'
     +'<input type="text" id="pf_name" class="usda-key-input" placeholder="e.g. Brand Adult Chicken &amp; Rice (dry)" value="'+escapeHtml(vals.name||"")+'">'
     +'<div class="guide-section" style="margin-top:12px">Guaranteed analysis (as fed)</div>'
@@ -2747,14 +2777,18 @@ function pfAddPhoto(inp){
       var max=1200, sc=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement("canvas");
       c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
       c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-      pfStash(); _pf.photos.push(c.toDataURL("image/jpeg",0.72)); pfRender();
+      var big=Math.min(2,Math.max(1,2000/Math.max(im.width,im.height))), c2=document.createElement("canvas");
+      c2.width=Math.round(im.width*big); c2.height=Math.round(im.height*big);
+      if(Math.max(c2.width,c2.height)>3000){ var k=3000/Math.max(c2.width,c2.height); c2.width=Math.round(c2.width*k); c2.height=Math.round(c2.height*k); }
+      c2.getContext("2d").drawImage(im,0,0,c2.width,c2.height);
+      pfStash(); _pf.photos.push(c.toDataURL("image/jpeg",0.72)); (_pf.ocr=_pf.ocr||[])[_pf.photos.length-1]=c2.toDataURL("image/jpeg",0.9); pfRender();
     };
     im.onerror=function(){ dlgInfo("Couldn't open that photo","Try another photo, or type the numbers in by hand."); };
     im.src=rd.result;
   };
   rd.readAsDataURL(f);
 }
-function pfRemovePhoto(i){ pfStash(); _pf.photos.splice(i,1); pfRender(); }
+function pfRemovePhoto(i){ pfStash(); _pf.photos.splice(i,1); if(_pf.ocr) _pf.ocr.splice(i,1); pfRender(); }
 function pfViewPhoto(i){ pfStash(); dlgShow("Label photo",'<img src="'+_pf.photos[i]+'" style="width:100%;border-radius:6px">',[{label:"Close",cls:"save-btn",fn:function(){ pfRender(); }}]); }
 function pfSetStatus(m,err){ var e=document.getElementById("pfStatus"); if(e){ e.className="usda-status"+(err?" err":""); e.innerHTML=m; } }
 function pfLoadReader(cb){
@@ -2764,26 +2798,54 @@ function pfLoadReader(cb){
   sc.onload=function(){ cb(!!window.Tesseract); }; sc.onerror=function(){ cb(false); };
   document.head.appendChild(sc);
 }
+// Make the photo easier for the text reader: grey, invert light-on-dark labels, stretch contrast.
+function pfPrep(src,cb){
+  var im=new Image();
+  im.onload=function(){
+    var c=document.createElement("canvas"); c.width=im.width; c.height=im.height;
+    var x=c.getContext("2d"); x.drawImage(im,0,0);
+    try{
+      var d=x.getImageData(0,0,c.width,c.height), a=d.data, sum=0, n=a.length/4, lo=255, hi=0, i, g;
+      for(i=0;i<a.length;i+=4){ g=0.299*a[i]+0.587*a[i+1]+0.114*a[i+2]; a[i]=g; sum+=g; }
+      var inv=(sum/n)<115;
+      for(i=0;i<a.length;i+=4){ g=inv?255-a[i]:a[i]; a[i]=g; if(g<lo)lo=g; if(g>hi)hi=g; }
+      var span=Math.max(40,hi-lo);
+      for(i=0;i<a.length;i+=4){ g=Math.max(0,Math.min(255,(a[i]-lo)*255/span)); a[i]=a[i+1]=a[i+2]=g; }
+      x.putImageData(d,0,0);
+    }catch(e){}
+    cb(c.toDataURL("image/png"));
+  };
+  im.onerror=function(){ cb(src); };
+  im.src=src;
+}
 function pfRead(){
   pfStash();
-  if(!_pf.photos.length){ pfSetStatus("Add a photo first.",true); return; }
-  pfSetStatus("Loading the text reader&hellip; (first time only, needs internet)");
+  if(!_pf.photos.length){ pfSetStatus("Add a photo first, then tap Insert from photo.",true); return; }
+  pfSetStatus("Getting the label reader ready&hellip; (a one-time download the first time, so it needs internet once)");
   pfLoadReader(function(ok){
-    if(!ok){ pfSetStatus("Couldn't load the text reader (offline?). Type the numbers in by hand &mdash; your photos are still saved.",true); return; }
+    if(!ok){ pfSetStatus("Couldn't load the label reader (no internet?). Use <b>Paste label text</b> below instead (works offline), or type the numbers in. Your photos are saved either way.",true); return; }
     var texts=[], i=0;
     (function next(){
-      if(i>=_pf.photos.length){ pfApplyText(texts.join("\n")); return; }
-      pfSetStatus("Reading photo "+(i+1)+" of "+_pf.photos.length+"&hellip;");
-      window.Tesseract.recognize(_pf.photos[i],"eng").then(function(r){ texts.push(r.data.text||""); i++; next(); })
-        .catch(function(){ pfSetStatus("Reading failed. Type the numbers in by hand.",true); });
+      if(i>=_pf.photos.length){ pfApplyText(texts.join("\n"),false); return; }
+      pfSetStatus("Reading photo "+(i+1)+" of "+_pf.photos.length+"&hellip; this can take 20&ndash;40 seconds");
+      pfPrep((_pf.ocr&&_pf.ocr[i])||_pf.photos[i],function(img){
+        window.Tesseract.recognize(img,"eng").then(function(r){ texts.push(r.data.text||""); i++; next(); })
+          .catch(function(){ pfSetStatus("Reading failed. Use <b>Paste label text</b> below, or type the numbers in.",true); });
+      });
     })();
   });
 }
-function pfApplyText(text){
+function pfFromPaste(){
+  var el=document.getElementById("pf_paste"), txt=el?el.value:"";
+  if(!txt.trim()){ pfSetStatus("Paste or scan the label text into the box first.",true); return; }
+  pfApplyText(txt,true);
+}
+function pfApplyText(text,overwrite){
   var r=parseLabelText(text), n=0, vals=pfCollect();
-  Object.keys(r).forEach(function(k){ var key=(k==="ingredients")?"ingredients":k; if(!vals[key]){ vals[key]=r[k]; n++; } });
+  Object.keys(r).forEach(function(k){ if(overwrite||!vals[k]){ if(vals[k]!==r[k]) n++; vals[k]=r[k]; } });
   _pf.vals=vals; pfRender(); pfAutoGram();
-  pfSetStatus(n?("Filled in "+n+" field"+(n>1?"s":"")+" &mdash; <b>check each one against the bag</b> (text reading can misread digits)."):"Couldn't find label numbers in the photos. Try a sharper, closer photo of the Guaranteed Analysis, or type them in.",!n);
+  var found=Object.keys(r).filter(function(k){return k!=="ingredients"&&k!=="kcalkg"&&k!=="kcalcup";}).length;
+  pfSetStatus(n?("Filled in "+n+" field"+(n>1?"s":"")+" &mdash; <b>check each one against the bag</b>, text reading can misread digits."+(r.protein?"":" Protein wasn't found, so type it in.")):"Couldn't find label numbers in that text. Try a closer, sharper photo of the Guaranteed Analysis, or paste the text instead.",!n);
 }
 function pfSave(){
   var v=pfCollect(); _pf.vals=v;
