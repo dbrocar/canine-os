@@ -734,6 +734,7 @@ body{background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachm
 .mm-track{height:9px;border-radius:5px;background:rgba(var(--fg-rgb),.14);overflow:hidden;}
 .mm-fill{height:100%;border-radius:5px;background:var(--yel);}
 .ing-note{font-size:10px;line-height:1.35;color:var(--mu3);}
+.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pf-f label{display:block;font-size:11px;color:var(--mu2);margin-bottom:3px}.pf-photos{display:flex;gap:8px;flex-wrap:wrap}.pf-th{position:relative}.pf-th img{width:84px;height:84px;object-fit:cover;border-radius:6px;border:1px solid rgba(var(--ac-rgb),0.3)}.pf-x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:14px;line-height:1}.pf-more summary{font-size:12px;color:var(--ac);cursor:pointer;margin-top:10px}
 </style>
 </head>
 <body>
@@ -742,7 +743,7 @@ body{background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachm
   <div class="header-top" style="padding-bottom:12px">
     <button class="back-home-btn" id="backHomeBtn" onclick="showTab('home')" style="visibility:hidden">&#8592; Home</button>
     <div style="flex:1;min-width:0;text-align:center">
-      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.111</span></div>
+      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.112</span></div>
       <div class="app-tagline">Precision Feeding, Automated</div>
     </div>
     <button class="back-home-spacer gear-btn" id="backHomeSpacer" onclick="showTab('settings')" aria-label="Settings"></button>
@@ -2618,6 +2619,203 @@ function addUsdaFoodToAddins(fdcId){
 
 function closeModal(){ document.getElementById("modal-root").innerHTML=""; try{ renderHome(); }catch(e){} }
 
+
+// ── PACKAGED FOOD (dry/canned food from a label photo) ───────────────────────
+// Saves a label as (a) a custom ingredient so it can be logged by ounce and counts in Nutrition,
+// and (b) a one-serving Recipe Box product so it can be logged by serving. Only nutrients that are
+// actually printed on the label are counted; anything missing counts as 0 and is flagged.
+var PF_FIELDS = [
+  {id:"protein",label:"Crude protein % (min)",pri:1},{id:"fat",label:"Crude fat % (min)",pri:1},
+  {id:"fiber",label:"Crude fiber % (max)",pri:1},{id:"moisture",label:"Moisture % (max)",pri:1},
+  {id:"calcium",label:"Calcium %"},{id:"phosphorus",label:"Phosphorus %"},
+  {id:"omega6",label:"Omega-6 %"},{id:"omega3",label:"Omega-3 %"},
+  {id:"sodium",label:"Sodium %"},{id:"potassium",label:"Potassium %"},{id:"magnesium",label:"Magnesium %"},
+  {id:"zinc",label:"Zinc mg/kg"},{id:"iron",label:"Iron mg/kg"},{id:"copper",label:"Copper mg/kg"},
+  {id:"selenium",label:"Selenium mg/kg"},{id:"vitA",label:"Vitamin A IU/kg"},{id:"vitD",label:"Vitamin D IU/kg"},
+  {id:"vitE",label:"Vitamin E IU/kg"}
+];
+var _pf=null;
+function pfNum(v){ var n=parseFloat(String(v==null?"":v).replace(/,/g,"")); return (n>=0)?n:null; }
+function pfPhotosLoad(){ try{ return JSON.parse(localStorage.getItem("mya_pf_photos")||"{}")||{}; }catch(e){ return {}; } }
+function pfPhotosSave(o){ try{ localStorage.setItem("mya_pf_photos",JSON.stringify(o)); return true; }catch(e){ return false; } }
+
+// Pull numbers out of text read from a label photo. Pure function (tested).
+function parseLabelText(text){
+  var t=" "+String(text||"").toLowerCase().replace(/[–—]/g,"-").replace(/\s+/g," ")+" ";
+  var out={};
+  var N="([0-9]{1,3}(?:[.,][0-9]{1,3})?)";
+  function pct(key,names){
+    for(var i=0;i<names.length;i++){
+      var m=new RegExp(names[i]+"[^0-9%]{0,40}?"+N+"\\s*%").exec(t);
+      if(m){ out[key]=m[1].replace(",","."); return; }
+    }
+  }
+  pct("protein",["crude protein"]); pct("fat",["crude fat"]); pct("fiber",["crude fiber","crude fibre"]);
+  pct("moisture",["moisture"]); pct("calcium",["calcium"]); pct("phosphorus",["phosphorus"]);
+  pct("omega6",["omega-6 fatty acids","omega 6 fatty acids","omega-6"]); pct("omega3",["omega-3 fatty acids","omega 3 fatty acids","omega-3"]);
+  pct("sodium",["sodium"]); pct("potassium",["potassium"]); pct("magnesium",["magnesium"]);
+  function per(key,names,unit){
+    for(var i=0;i<names.length;i++){
+      var m=new RegExp(names[i]+"[^0-9]{0,40}?([0-9][0-9,]*(?:\\.[0-9]+)?)\\s*"+unit).exec(t);
+      if(m){ out[key]=m[1].replace(/,/g,""); return; }
+    }
+  }
+  per("zinc",["zinc"],"mg\\s*/\\s*kg"); per("iron",["iron"],"mg\\s*/\\s*kg"); per("copper",["copper"],"mg\\s*/\\s*kg");
+  per("selenium",["selenium"],"mg\\s*/\\s*kg");
+  per("vitA",["vitamin a"],"iu\\s*/\\s*kg"); per("vitD",["vitamin d3?","vitamin d"],"iu\\s*/\\s*kg"); per("vitE",["vitamin e"],"iu\\s*/\\s*kg");
+  var k=/([0-9],?[0-9]{3})\s*kcal(?:\s*me)?\s*\/\s*kg/.exec(t); if(k) out.kcalkg=k[1].replace(",","");
+  var c=/([0-9]{2,4})\s*kcal(?:\s*me)?\s*\/\s*cup/.exec(t); if(c) out.kcalcup=c[1];
+  var ing=/ingredients\s*:?\s*(.{20,900}?)(?=guaranteed analysis|caloric content|calorie content|feeding guide|feeding directions|$)/.exec(t);
+  if(ing) out.ingredients=ing[1].trim();
+  return out;
+}
+
+// Turn label values into a per-ounce nutrient profile (the engine's unit).
+function pfPerOz(v){
+  var o=zeroN(), G=28.35;
+  var p=pfNum(v.protein)||0, f=pfNum(v.fat)||0;
+  o.protein=p/100*G; o.fat=f/100*G;
+  ["calcium","phosphorus","sodium","potassium","magnesium"].forEach(function(k){ o[k]=(pfNum(v[k])||0)/100*G*1000; });
+  o.omega6=(pfNum(v.omega6)||0)/100*G*1000; o.omega3=(pfNum(v.omega3)||0)/100*G*1000;
+  var kg=0.02835;
+  ["zinc","iron","copper"].forEach(function(k){ o[k]=(pfNum(v[k])||0)*kg; });
+  o.selenium=(pfNum(v.selenium)||0)*kg*1000;
+  ["vitA","vitD","vitE"].forEach(function(k){ o[k]=(pfNum(v[k])||0)*kg; });
+  var kcalkg=pfNum(v.kcalkg), kcal;
+  if(kcalkg>0) kcal=kcalkg*kg;
+  else { var fi=pfNum(v.fiber)||0, mo=pfNum(v.moisture)||10, nfe=Math.max(0,100-p-f-fi-mo-7); kcal=(3.5*p+8.5*f+3.5*nfe)*10*kg; } // modified Atwater estimate
+  o._kcal=Math.round(kcal*10)/10; o._label=1;
+  return o;
+}
+function pfCollect(){
+  var v={}; PF_FIELDS.forEach(function(f){ var e=document.getElementById("pf_"+f.id); v[f.id]=e?e.value:""; });
+  ["kcalkg","kcalcup","gram"].forEach(function(k){ var e=document.getElementById("pf_"+k); v[k]=e?e.value:""; });
+  v.name=(document.getElementById("pf_name")||{}).value||""; v.ingredients=(document.getElementById("pf_ing")||{}).value||"";
+  return v;
+}
+function pfRender(){
+  var d=_pf, vals=d.vals||{};
+  function inp(f){ return '<div class="pf-f"><label>'+f.label+'</label><input type="text" inputmode="decimal" class="usda-key-input" id="pf_'+f.id+'" value="'+escapeHtml(vals[f.id]||"")+'"></div>'; }
+  var thumbs=d.photos.map(function(u,i){ return '<span class="pf-th"><img src="'+u+'" onclick="pfViewPhoto('+i+')"><button class="pf-x" onclick="pfRemovePhoto('+i+')">&times;</button></span>'; }).join("");
+  document.getElementById("modal-root").innerHTML=
+    '<div class="overlay" id="mbg"><div class="modal">'
+    +'<div class="modal-head"><div class="modal-title">'+(d.id?"Edit Packaged Food":"Add Packaged Food")+'</div><button class="modal-close" onclick="pfClose()">'+icon("close-cancel",16)+'</button></div>'
+    +'<div class="modal-hint">Photograph the bag\'s <b>Guaranteed Analysis</b>, calorie line and ingredient list, then check the numbers below.</div>'
+    +'<div class="pf-photos">'+thumbs+'</div>'
+    +'<div style="display:flex;gap:8px;margin:8px 0">'
+    +'<label class="save-btn" style="flex:1;text-align:center;margin:0;cursor:pointer">&#128247; Take photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="pfAddPhoto(this)"></label>'
+    +'<label class="save-btn" style="flex:1;text-align:center;margin:0;cursor:pointer;background:transparent;color:var(--mu2);border:1px solid rgba(var(--fg-rgb),0.25)">&#128444; Upload<input type="file" accept="image/*" style="display:none" onchange="pfAddPhoto(this)"></label></div>'
+    +'<button class="usda-modal-toggle" style="width:100%;text-align:left;padding:11px 12px;border:1px solid rgba(var(--ac-rgb),0.4);border-radius:8px;background:rgba(var(--ac-rgb),0.08);color:var(--tx)" onclick="pfRead()">&#128269; Read numbers from the photos (needs internet)</button>'
+    +'<div class="usda-status" id="pfStatus">Photos stay on this device. Reading text downloads a text-reader once; it is best-effort &mdash; always check the numbers against the bag.</div>'
+    +'<div class="ai-row" style="margin-top:10px"><span class="ai-name">Food name</span></div>'
+    +'<input type="text" id="pf_name" class="usda-key-input" placeholder="e.g. Brand Adult Chicken &amp; Rice (dry)" value="'+escapeHtml(vals.name||"")+'">'
+    +'<div class="guide-section" style="margin-top:12px">Guaranteed analysis (as fed)</div>'
+    +'<div class="pf-grid">'+PF_FIELDS.filter(function(f){return f.pri;}).map(inp).join("")+'</div>'
+    +'<div class="guide-section" style="margin-top:12px">Calories &amp; serving</div>'
+    +'<div class="pf-grid">'
+    +'<div class="pf-f"><label>kcal per kg (ME)</label><input type="text" inputmode="decimal" class="usda-key-input" id="pf_kcalkg" value="'+escapeHtml(vals.kcalkg||"")+'" onchange="pfAutoGram()"></div>'
+    +'<div class="pf-f"><label>kcal per cup</label><input type="text" inputmode="decimal" class="usda-key-input" id="pf_kcalcup" value="'+escapeHtml(vals.kcalcup||"")+'" onchange="pfAutoGram()"></div>'
+    +'<div class="pf-f" style="grid-column:1/3"><label>One serving = grams (a cup of dry food is usually 90&ndash;120 g)</label><input type="text" inputmode="decimal" class="usda-key-input" id="pf_gram" value="'+escapeHtml(vals.gram||"")+'"></div></div>'
+    +'<details class="pf-more"><summary>More nutrients (optional &mdash; only if printed on the label)</summary><div class="pf-grid" style="margin-top:8px">'+PF_FIELDS.filter(function(f){return !f.pri;}).map(inp).join("")+'</div></details>'
+    +'<div class="guide-section" style="margin-top:12px">Ingredients (copied from the bag)</div>'
+    +'<textarea id="pf_ing" class="note-textarea" style="min-height:80px" placeholder="Chicken, brown rice, &hellip;">'+escapeHtml(vals.ingredients||"")+'</textarea>'
+    +'<div class="ing-note" style="margin:8px 0">Only nutrients printed on the label are counted in Nutrition &mdash; anything left blank counts as 0 (bagged food usually has added vitamins and minerals the app can\'t see unless you enter them). Calories come from the label if entered, otherwise a rough estimate.</div>'
+    +'<button class="save-btn" onclick="pfSave()">Save to Recipe Box &amp; Nutrition</button>'
+    +(d.id?'<button class="usda-modal-toggle" style="margin-top:12px;color:var(--bad)" onclick="pfDelete()">Delete this food</button>':'')
+    +'</div></div>';
+  document.getElementById("mbg").addEventListener("click",function(e){ if(e.target===this) pfClose(); });
+}
+function pfClose(){ _pf=null; closeModal(); }
+function openPackagedFood(id){
+  var p=id?customProducts[id]:null;
+  _pf={id:id||null, photos:[], vals:{}};
+  if(p && p.pf){ _pf.vals=JSON.parse(JSON.stringify(p.pf)); _pf.vals.name=p.name; _pf.photos=(pfPhotosLoad()[id]||[]).slice(); }
+  pfRender();
+}
+function pfStash(){ if(_pf) _pf.vals=pfCollect(); }
+function pfAutoGram(){
+  var kg=pfNum((document.getElementById("pf_kcalkg")||{}).value), cup=pfNum((document.getElementById("pf_kcalcup")||{}).value), g=document.getElementById("pf_gram");
+  if(g && !g.value && kg>0 && cup>0) g.value=Math.round(cup/kg*1000);
+}
+function pfAddPhoto(inp){
+  var f=inp.files&&inp.files[0]; if(!f) return;
+  if(_pf.photos.length>=3){ dlgInfo("Three photos max","Remove one first."); return; }
+  var rd=new FileReader();
+  rd.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var max=1200, sc=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement("canvas");
+      c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      pfStash(); _pf.photos.push(c.toDataURL("image/jpeg",0.72)); pfRender();
+    };
+    im.onerror=function(){ dlgInfo("Couldn't open that photo","Try another photo, or type the numbers in by hand."); };
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+function pfRemovePhoto(i){ pfStash(); _pf.photos.splice(i,1); pfRender(); }
+function pfViewPhoto(i){ pfStash(); dlgShow("Label photo",'<img src="'+_pf.photos[i]+'" style="width:100%;border-radius:6px">',[{label:"Close",cls:"save-btn",fn:function(){ pfRender(); }}]); }
+function pfSetStatus(m,err){ var e=document.getElementById("pfStatus"); if(e){ e.className="usda-status"+(err?" err":""); e.innerHTML=m; } }
+function pfLoadReader(cb){
+  if(window.Tesseract){ cb(true); return; }
+  var sc=document.createElement("script");
+  sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+  sc.onload=function(){ cb(!!window.Tesseract); }; sc.onerror=function(){ cb(false); };
+  document.head.appendChild(sc);
+}
+function pfRead(){
+  pfStash();
+  if(!_pf.photos.length){ pfSetStatus("Add a photo first.",true); return; }
+  pfSetStatus("Loading the text reader&hellip; (first time only, needs internet)");
+  pfLoadReader(function(ok){
+    if(!ok){ pfSetStatus("Couldn't load the text reader (offline?). Type the numbers in by hand &mdash; your photos are still saved.",true); return; }
+    var texts=[], i=0;
+    (function next(){
+      if(i>=_pf.photos.length){ pfApplyText(texts.join("\n")); return; }
+      pfSetStatus("Reading photo "+(i+1)+" of "+_pf.photos.length+"&hellip;");
+      window.Tesseract.recognize(_pf.photos[i],"eng").then(function(r){ texts.push(r.data.text||""); i++; next(); })
+        .catch(function(){ pfSetStatus("Reading failed. Type the numbers in by hand.",true); });
+    })();
+  });
+}
+function pfApplyText(text){
+  var r=parseLabelText(text), n=0, vals=pfCollect();
+  Object.keys(r).forEach(function(k){ var key=(k==="ingredients")?"ingredients":k; if(!vals[key]){ vals[key]=r[k]; n++; } });
+  _pf.vals=vals; pfRender(); pfAutoGram();
+  pfSetStatus(n?("Filled in "+n+" field"+(n>1?"s":"")+" &mdash; <b>check each one against the bag</b> (text reading can misread digits)."):"Couldn't find label numbers in the photos. Try a sharper, closer photo of the Guaranteed Analysis, or type them in.",!n);
+}
+function pfSave(){
+  var v=pfCollect(); _pf.vals=v;
+  var name=(v.name||"").trim(), g=pfNum(v.gram);
+  if(!name){ dlgInfo("Name needed","Give the food a name."); return; }
+  if(!(pfNum(v.protein)>0) || !(pfNum(v.fat)>=0) || v.fat===""){ dlgInfo("Protein and fat needed","Enter at least crude protein % and crude fat % from the Guaranteed Analysis."); return; }
+  if(!(g>0)){ dlgInfo("Serving size needed","Enter how many grams one serving is (a cup is usually 90&ndash;120 g)."); return; }
+  var old=_pf.id?customProducts[_pf.id]:null;
+  var ingName = (old && old.pf && old.pf.addin) ? old.pf.addin : name;
+  if(!old && (FOODS[ingName] || (ADDINS[ingName] && !(customAddins[ingName] && customAddins[ingName]._label)))) ingName=name+" (label)";
+  var perOz=pfPerOz(v);
+  ADDINS[ingName]=perOz; customAddins[ingName]=perOz;
+  try{ localStorage.setItem("mya_custom_addins",JSON.stringify(customAddins)); }catch(e){}
+  ADDIN_NAMES=alphaSortNames(Object.keys(ADDINS));
+  var keep={}; Object.keys(v).forEach(function(k){ if(k!=="name") keep[k]=v[k]; }); keep.addin=ingName;
+  var id=saveProduct({ id:_pf.id, name:name, servings:1, notes:"Packaged food — 1 serving = "+g+" g.", ingredients:[{name:ingName,oz:Math.round(g/28.35*100)/100}], pf:keep });
+  var ph=pfPhotosLoad(); if(_pf.photos.length) ph[id]=_pf.photos; else delete ph[id];
+  var saved=pfPhotosSave(ph);
+  var kc=Math.round(perOz._kcal*g/28.35);
+  var est=!(pfNum(v.kcalkg)>0);
+  _pf=null; document.getElementById("modal-root").innerHTML="";
+  try{ renderGuide(); renderHome(); }catch(e){}
+  dlgInfo("Saved",'<b>'+escapeHtml(name)+'</b> is in your Recipe Box and ready to log (Feeding Schedule &rarr; Additional Items). One serving: about '+kc+' kcal'+(est?' <i>(estimated &mdash; no kcal/kg entered)</i>':'')+'.'+(saved?'':'<br><br>Heads up: the photos were too large to store on this device, so only the numbers were saved.'));
+}
+function pfDelete(){
+  var id=_pf.id; if(!id) return;
+  dlgConfirm("Delete this food?","It is removed from your Recipe Box. Meals you already logged with it keep their nutrition.","Delete",function(){
+    deleteProduct(id); var ph=pfPhotosLoad(); delete ph[id]; pfPhotosSave(ph);
+    _pf=null; document.getElementById("modal-root").innerHTML=""; try{ renderGuide(); }catch(e){}
+  });
+}
+
 // ── PRODUCT BUILDER (create/edit a custom treat/recipe made of several ingredients) ──
 var _productDraft = null; // {id, name, servings, ingredients:[{name,oz}]}
 
@@ -2649,6 +2847,7 @@ var BAKING_CONVERSIONS = [
 ];
 
 function openProductBuilder(existingId){
+  if(existingId && customProducts[existingId] && customProducts[existingId].pf){ openPackagedFood(existingId); return; }
   if(existingId && customProducts[existingId]){
     var existing=customProducts[existingId];
     _productDraft={ id:existing.id, name:existing.name, servings:existing.servings, notes:existing.notes||"", ingredients:existing.ingredients.map(function(i){return {name:i.name,oz:i.oz};}) };
@@ -3482,6 +3681,7 @@ var KCAL_PER_OZ = {
 function kcalPerOzOf(name){
   if(KCAL_PER_OZ[name]!==undefined) return KCAL_PER_OZ[name];
   var n=getIngredientNutrients(name);
+  if(n && n._kcal>0) return n._kcal;
   return n ? (4*(n.protein||0)+9*(n.fat||0)) : 0;
 }
 // Store-bought treats: logged by name + calories per treat (read it off the bag)
@@ -5432,7 +5632,8 @@ function renderUtilities(){
   html+=dropCard(open,"util-recipes","bulleted-list","My Recipe Box",
     gfxRecipe()+'<div class="usda-key-hint" style="margin-bottom:10px">Bake something yourself &mdash; treats, biscuits, anything with a few ingredients mixed together? Build it here once as a <strong>product</strong>, then log it by the serving from any meal\'s Additional Items, instead of re-entering every ingredient each time.</div>'
     +buildRecipeBoxList()
-    +'<button class="save-btn" onclick="openProductBuilder(null)">+ Add New Product</button>');
+    +'<button class="save-btn" onclick="openProductBuilder(null)">+ Add New Product</button>'
+    +'<button class="save-btn" style="margin-top:8px" onclick="openPackagedFood(null)">&#128247; Add Packaged Food (photo of label)</button>');
 
   html+=dropCard(open,"util-freezer","dashboard-grid","Freezer Inventory",
     buildFreezerHtml().replace(/^<div class="guide-section"[^>]*>Freezer Inventory<\/div>/,""));
@@ -5599,7 +5800,7 @@ var EXPORT_CATEGORIES = [
   { id:"amounts",      label:"Amount Adjustments (oz overrides)",               keys:["mya_amount_overrides"] },
   { id:"suppchecks",   label:"Supplement Checkboxes (eggshell, herb cube, etc.)",keys:["mya_supp_checks"] },
   { id:"customaddins", label:"Custom Ingredients Added via USDA Lookup",         keys:["mya_custom_addins"] },
-  { id:"products",     label:"My Recipe Box (custom products) &amp; product servings logged", keys:["mya_custom_products","mya_products_log"] },
+  { id:"products",     label:"My Recipe Box (custom products) &amp; product servings logged", keys:["mya_custom_products","mya_products_log","mya_pf_photos"] },
   { id:"petsettings",  label:"Pet profile (name, photo, breed, weight, allergies)",       keys:["mya_pet_name","mya_pet_photo","mya_calc_state","mya_food_prefs","mya_pet_dob","mya_pet_breed","mya_dog_allergies","mya_dog_health_notes","mya_selected_proteins","mya_ing_picks","mya_broth_pick"] },
   { id:"healthlogs",   label:"Weight log &amp; symptom check-ins",              keys:["mya_weight_log","mya_symptoms"] },
   { id:"kitchen",      label:"Freezer inventory &amp; shopping checks",         keys:["mya_freezer","mya_shopping_checks"] },
