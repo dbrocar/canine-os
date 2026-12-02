@@ -735,6 +735,10 @@ body{background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachm
 .mm-fill{height:100%;border-radius:5px;background:var(--yel);}
 .ing-note{font-size:10px;line-height:1.35;color:var(--mu3);}
 .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pf-f label{display:block;font-size:11px;color:var(--mu2);margin-bottom:3px}.pf-photos{display:flex;gap:8px;flex-wrap:wrap}.pf-th{position:relative}.pf-th img{width:84px;height:84px;object-fit:cover;border-radius:6px;border:1px solid rgba(var(--ac-rgb),0.3)}.pf-x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:14px;line-height:1}.pf-more summary{font-size:12px;color:var(--ac);cursor:pointer;margin-top:10px}
+.fed-list .fed-line{font-size:13px;color:var(--mu4);display:flex;justify-content:space-between;gap:8px;padding:2px 0}.fed-list .fed-line b{color:var(--tx)}.fed-oz{color:var(--mu2);font-size:12px;white-space:nowrap}.fed-extra{color:var(--ac)!important}
+/* v.114b: bigger body text (titles unchanged) */
+.guide-item{font-size:15px!important;}.today-meal span{font-size:15px!important;}.fed-list .fed-line{font-size:15px!important;}.fed-oz{font-size:14px!important;}.ai-name{font-size:15px!important;}.export-row{font-size:14px!important;}.med-dose{font-size:14px!important;}.med-due{font-size:13px!important;}.med-hist-row{font-size:14px!important;}.med-links{font-size:13px!important;}.recipe-line{font-size:13px!important;}.meal-details{font-size:13px!important;}.prep-step{font-size:15px!important;}.setup-row{font-size:15px!important;}.terms-body p{font-size:14px!important;}.disclaimer-body{font-size:14px!important;}.safety-alert-reason{font-size:14px!important;}.usda-result-name{font-size:14px!important;}.usda-result-meta{font-size:13px!important;}.usda-snippet{font-size:13px!important;}.usda-status{font-size:13px!important;}.usda-nutrient-row{font-size:13px!important;}.modal-hint{font-size:14px!important;}.protein-pick-name{font-size:13px!important;}.ing-note{font-size:13px!important;}.pf-f label{font-size:13px!important;}.swap-option{font-size:15px!important;}.addl-item{font-size:13px!important;}.week-note{font-size:13px!important;}.week-addl-line{font-size:13px!important;}.protein-name{font-size:14px!important;}.organ-name{font-size:14px!important;}.n-name{font-size:14px!important;}.fp-name{font-size:14px!important;}.fp-msg{font-size:13px!important;}.calc-label{font-size:14px!important;}.calc-out{font-size:14px!important;}.today-status{font-size:14px!important;}.note-textarea{font-size:15px!important;}.usda-key-input{font-size:15px!important;}.usda-search-input{font-size:15px!important;}.walk-hist-top{font-size:15px!important;}.calc-select{font-size:14px!important;}.safety-item{font-size:12px!important;}.home-meal-status{font-size:14px!important;}.meal-protein{font-size:14px!important;}
+.home-profile-card .home-profile-edit{font-size:12px!important;padding:5px 10px;border:1px solid rgba(var(--ac-rgb),.45);border-radius:999px;background:rgba(var(--fg-rgb),.06);margin-top:10px;display:inline-flex;align-items:center;gap:5px;font-weight:700}
 </style>
 </head>
 <body>
@@ -743,7 +747,7 @@ body{background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachm
   <div class="header-top" style="padding-bottom:12px">
     <button class="back-home-btn" id="backHomeBtn" onclick="showTab('home')" style="visibility:hidden">&#8592; Home</button>
     <div style="flex:1;min-width:0;text-align:center">
-      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.113</span></div>
+      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.115</span></div>
       <div class="app-tagline">Precision Feeding, Automated</div>
     </div>
     <button class="back-home-spacer gear-btn" id="backHomeSpacer" onclick="showTab('settings')" aria-label="Settings"></button>
@@ -4842,7 +4846,8 @@ function buildTodayFeedingCard(ds){
     h+='<div class="today-slot'+(fed?" fed":"")+'">'
       +'<div class="today-slot-top"><span class="home-meal-label">'+label+'</span>'
       +'<span class="today-status">'+(fed?"&#10003; Fed":"Not yet")+'</span></div>'
-      +(m ? '<div class="today-meal"><b>'+m.protein+'</b><span>'+m.starch+' &middot; '+m.veg+(m.organ?' &middot; '+m.organ:'')+'</span></div>'
+      +(m ? (fed ? buildFedSummary(ds,slot,m)
+            : '<div class="today-meal"><b>'+m.protein+'</b><span>'+m.starch+' &middot; '+m.veg+(m.organ?' &middot; '+m.organ:'')+'</span></div>')
           : '<div class="today-meal"><span>No meal scheduled</span></div>')
       +(m ? '<button class="fed-btn'+(fed?" active":"")+'" onclick="homeToggleFed(\''+key+'\')">'+(fed?"&#10003; Fed!":"Mark Fed")+'</button>' : '')
       +'</div>';
@@ -4851,6 +4856,20 @@ function buildTodayFeedingCard(ds){
     +'<button class="addins-btn" style="padding:9px 0;font-size:11px" onclick="showTab(\'calendar\')">Open full feeding schedule &rarr;</button>'
     +'</div>';
   return h;
+}
+// Once a meal is checked Fed, show what was actually fed: swaps, amounts, broth, extras and logged products.
+function buildFedSummary(ds,slot,m){
+  var oz=function(c){ var v=getEffectiveAmount(ds,slot,c); return ' <span class="fed-oz">'+(Math.round(v*100)/100)+' oz</span>'; };
+  var rows='<div class="fed-line"><b>'+escapeHtml(m.protein)+'</b>'+oz("protein")+'</div>'
+    +'<div class="fed-line">'+escapeHtml(m.starch)+oz("starch")+'</div>'
+    +'<div class="fed-line">'+escapeHtml(m.veg)+oz("veg")+'</div>';
+  if(m.organ) rows+='<div class="fed-line">'+escapeHtml(m.organ)+oz("organ")+'</div>';
+  var br=getBrothOverride(ds,slot);
+  if(br) rows+='<div class="fed-line">'+escapeHtml(br)+' broth'+oz("broth")+'</div>';
+  var key=ds+"_"+slot, ai=addinsLog[key]||{}, pl=productsLog[key]||{}, extra="";
+  Object.keys(ai).forEach(function(n){ if(ai[n]>0) extra+='<div class="fed-line fed-extra">+ '+escapeHtml(n)+' <span class="fed-oz">'+(Math.round(ai[n]*100)/100)+' oz</span></div>'; });
+  Object.keys(pl).forEach(function(id){ var p=customProducts[id]; if(p && pl[id]>0) extra+='<div class="fed-line fed-extra">+ '+escapeHtml(p.name)+' <span class="fed-oz">'+pl[id]+' serving'+(pl[id]==1?'':'s')+'</span></div>'; });
+  return '<div class="today-meal fed-list">'+rows+extra+'</div>';
 }
 function homeToggleFed(key){
   fedLog[key]=!fedLog[key];
@@ -4872,7 +4891,7 @@ function renderHome(){
     +'<div class="home-profile-info">'
     +'<input type="text" id="petNameInput" class="pet-name-input" placeholder="Your dog\'s name" oninput="savePetName(this.value)">'
     +'<div class="home-profile-sub" id="appSub"></div>'
-    +'<button class="home-profile-edit" onclick="goToDogProfile()">'+icon("profile-user",13)+' Edit full profile (weight, activity, allergies)</button>'
+    +'<button class="home-profile-edit" onclick="goToDogProfile()">'+icon("profile-user",13)+' Edit profile</button>'
     +'</div>'
     +'</div>';
 
