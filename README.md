@@ -77,7 +77,7 @@ From the Walks page, create a walker link and send it to your walker. They open 
 1. Create a repository and upload `canineos.html` (rename it to `index.html` if you want a shorter link).
 2. Go to **Settings → Pages**, set the source to the main branch, and save.
 3. After a minute or two, your app is live at `https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/`.
-4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.112) shows which version you are running.
+4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.113) shows which version you are running.
 
 ## Disclaimer
 
@@ -91,16 +91,17 @@ CANINEos is provided as-is for informational purposes only.
 
 This notice is general and is not legal advice. If you distribute the app publicly, consider having an attorney review it.
 
-## Guide tab: choose your ingredients (v.112)
+## Guide tab: choose your ingredients (v.113)
 The Guide tab now has picker cards for **Starches, Vegetables, Organs and Broths**, right under *Choose Your Dog's Proteins*. Tick what you want in the rotation and tap **Save & Rebuild Rotation**; anything unticked is swapped out of the 4-week plan automatically. **Reset to original list** restores the defaults. Allergies and "won't eat" foods still always win (they show as disabled).
 
 New foods: starches (brown rice, barley, millet, white potato, butternut squash), vegetables (broccoli, cauliflower, celery, cucumber, asparagus, kale, pumpkin), organs (turkey liver, lamb liver, chicken gizzard, turkey heart) and proteins (rabbit, venison, cod). Each shows a short prep/safety note.
 
 Honest note: nutrient values for the new foods are **estimates** scaled from typical USDA figures (the app can't look them up offline), so treat the nutrition meters as a guide and confirm homemade-diet changes with your vet.
 
-## Packaged food from a label photo (v.112)
+## Packaged food from a label photo (v.113)
 Guide tab, My Recipe Box, then **Add Packaged Food (photo of label)**. Take or upload up to 3 photos (Guaranteed Analysis, calorie line, ingredients), fill in or check the numbers, and save. The food then appears in the Recipe Box (1 serving = the grams you set) and as an ingredient you can log by ounce, so it counts in Nutrition and in calories.
 
-- "Read numbers from the photos" uses an on-device text reader that downloads once from the internet. It is best-effort and untested on a real iPhone; always check each number against the bag. Typing the numbers works fully offline.
+- **Insert from photo** reads the label text and fills in the form (it prepares the photo first, e.g. flips white-on-black labels). The first time it downloads a text reader, so it needs internet once; it is best-effort and untested on a real iPhone. Use a close, sharp, well-lit photo of just the Guaranteed Analysis, and always check each number against the bag.
+- **Paste label text** (works offline): on iPhone, open the photo in Photos, touch and hold the label text, tap Copy All, paste it into the box, tap Fill in from text. Or tap the box and use the keyboard's camera Scan Text button on the bag. This uses Apple's own text reader, which is usually better than the in-app one.
 - Only nutrients printed on the label are counted; blanks count as 0. Calories come from kcal/kg if entered, otherwise a rough estimate.
 - Photos are stored on the device and included in the backup export (they can make the backup file larger).
