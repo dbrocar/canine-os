@@ -727,6 +727,12 @@ body{background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachm
 [data-theme="slate"] .vacc-chip.vsoon{background:#F6E3B0;color:#7A4A00;}
 [data-theme="slate"] .vacc-chip.vover{background:#F4C9C3;color:#8A2B22;}
 [data-theme="slate"] .vacc-chip.vok{background:#E5F3B8;color:#3D4A12;}
+.mm-row{display:flex;gap:10px;margin-top:12px;text-align:left;}
+.mini-meter{flex:1;min-width:0;}
+.mm-top{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mu1);margin-bottom:5px;}
+.mm-top b{color:var(--tx);font-weight:700;white-space:nowrap;}
+.mm-track{height:9px;border-radius:5px;background:rgba(var(--fg-rgb),.14);overflow:hidden;}
+.mm-fill{height:100%;border-radius:5px;background:var(--yel);}
 </style>
 </head>
 <body>
@@ -735,7 +741,7 @@ body{background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachm
   <div class="header-top" style="padding-bottom:12px">
     <button class="back-home-btn" id="backHomeBtn" onclick="showTab('home')" style="visibility:hidden">&#8592; Home</button>
     <div style="flex:1;min-width:0;text-align:center">
-      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.108</span></div>
+      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.110</span></div>
       <div class="app-tagline">Precision Feeding, Automated</div>
     </div>
     <button class="back-home-spacer gear-btn" id="backHomeSpacer" onclick="showTab('settings')" aria-label="Settings"></button>
@@ -1261,7 +1267,7 @@ var PER_DOG_KEYS = ["mya_fed","mya_addins","mya_products_log","mya_notes","mya_s
   "mya_protein_swaps","mya_veg_swaps","mya_organ_swaps","mya_broth_swaps","mya_starch_swaps",
   "mya_amount_overrides","mya_selected_proteins","mya_pet_name","mya_pet_photo","mya_calc_state",
   "mya_dog_allergies","mya_dog_health_notes","mya_onboarded",
-  "mya_weight_log","mya_symptoms","mya_freezer","mya_shopping_checks","mya_walks","mya_food_prefs","mya_meds","mya_med_log","mya_pet_dob","mya_pet_breed","mya_vaccines","mya_treat_log"];
+  "mya_weight_log","mya_symptoms","mya_freezer","mya_shopping_checks","mya_walks","mya_food_prefs","mya_meds","mya_med_log","mya_pet_dob","mya_pet_breed","mya_vaccines","mya_treat_log","mya_walk_goal","mya_activities","mya_activity_live"];
 var _PER_DOG_SET = {};
 for(var _pk=0;_pk<PER_DOG_KEYS.length;_pk++) _PER_DOG_SET[PER_DOG_KEYS[_pk]]=1;
 
@@ -2843,7 +2849,8 @@ function renderNutrition(){
   var caPColor=caPStatus==="ok" ? "var(--ok)" : "var(--warn)";
   var caPNote=caPStatus==="ok" ? "&#10003; within AAFCO range" : "&#9888; outside 1:1&ndash;2:1 range";
 
-  var html='<div class="summary-box">'
+  var html=gaugeCard("Nutrition balance",ok/AAFCO.length,Math.round(ok/AAFCO.length*100)+"%",ok+" of "+AAFCO.length+" nutrients in range &middot; "+navLabel)
+    +'<div class="summary-box">'
     +'<div class="summary-title">'+summaryTitle+'</div>'
     +'<div class="summary-sub">'+result.mealCount+' meals &bull; '+result.dayCount+' day'+(result.dayCount===1?'':'s')+' logged</div>'
     +'<div class="pill-row">'
@@ -3387,16 +3394,169 @@ function treatPctToday(ds){
   var b=Math.max(1,Math.round((_calcState.mer||0)*0.10));
   return Math.min(999,Math.round(calcTreatKcalForDay(ds)/b*100));
 }
+// ── NUTRITION METER ─────────────────────────────────────────────────────────
+// Share of AAFCO nutrients in the optimal range for the week around today (fed meals only)
+function nutWeekScore(){
+  try{
+    var st=startOfWeek(curYear,curMonth,curDay), en=addDays(st.y,st.m,st.d,6);
+    var r=calcNutritionRange(st.y,st.m,st.d,en.y,en.m,en.d);
+    if(!r || !r.mealCount) return null;
+    var div=r.dayCount||1, ok=0;
+    for(var a=0;a<AAFCO.length;a++){ var c=AAFCO[a], v=r.totals[c.k]/div; if(!(v<c.min) && !(c.max<999&&v>c.max)) ok++; }
+    return {ok:ok,total:AAFCO.length,pct:Math.round(ok/AAFCO.length*100)};
+  }catch(e){ return null; }
+}
+// ── WALK GOAL ───────────────────────────────────────────────────────────────
+var walkGoalCustom=null;
+try{ walkGoalCustom=JSON.parse(localStorage.getItem("mya_walk_goal")||"null"); }catch(e){}
+function walkGoalSuggested(){
+  var f=(_calcState&&_calcState.factor)||1.6, min;
+  if(f<=1.2) min=30; else if(f<=1.4) min=40; else if(f<=1.8) min=60; else if(f<=2.0) min=75; else min=120;
+  return {min:min, m:Math.round(min*67), custom:false};   // about 2.5 mph
+}
+function walkGoal(){
+  var g=walkGoalCustom;
+  if(g && g.min>0 && g.m>0) return {min:g.min, m:g.m, custom:true};
+  return walkGoalSuggested();
+}
+// ── FREE RUNS & PLAY (dog park, beach, yard, swim...) ───────────────────────
+var ACT_TYPES=[["park","Dog park","&#127795;"],["beach","Beach","&#127958;&#65039;"],["yard","Yard / off-leash","&#127969;"],["swim","Swim","&#127946;"],["play","Fetch / play","&#127934;"],["train","Training","&#127891;"],["other","Other","&#128062;"]];
+var activities=[], actLive=null, _actType="park", _actPin=null, _actPlace="";
+try{ var _a=JSON.parse(localStorage.getItem("mya_activities")||"[]"); if(Array.isArray(_a)) activities=_a; }catch(e){}
+try{ actLive=JSON.parse(localStorage.getItem("mya_activity_live")||"null"); }catch(e){}
+function saveActs(){ try{ localStorage.setItem("mya_activities",JSON.stringify(activities)); }catch(e){} }
+function saveActLive(){ try{ if(actLive) localStorage.setItem("mya_activity_live",JSON.stringify(actLive)); else localStorage.removeItem("mya_activity_live"); }catch(e){} }
+function actInfo(t){ for(var i=0;i<ACT_TYPES.length;i++) if(ACT_TYPES[i][0]===t) return ACT_TYPES[i]; return ACT_TYPES[ACT_TYPES.length-1]; }
+function actMins(a){ return Math.max(1,Math.round(((a.end||0)-(a.start||0))/60000)); }
+function actMinutesSince(ms){ var m=0; for(var i=0;i<activities.length;i++) if(activities[i].end>=ms) m+=actMins(activities[i]); return m; }
+function actPlaces(){ var seen={}, out=[]; for(var i=activities.length-1;i>=0;i--){ var pl=(activities[i].place||"").trim(); if(pl && !seen[pl.toLowerCase()]){ seen[pl.toLowerCase()]=1; out.push(pl); } } return out.slice(0,12); }
+function actSetType(t){ _actType=t; var el=document.getElementById("actPlace"); if(el) _actPlace=el.value; renderWalks(); }
+function actPlaceInput(v){ _actPlace=v; }
+function actPinHere(){
+  if(_actPin){ _actPin=null; renderWalks(); return; }
+  var el=document.getElementById("actPlace"); if(el) _actPlace=el.value;
+  if(!navigator.geolocation){ dlgInfo("Location isn't available","This browser can't share your location. Type the place name instead."); return; }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    _actPin={lat:Math.round(pos.coords.latitude*100000)/100000,lng:Math.round(pos.coords.longitude*100000)/100000};
+    renderWalks();
+  },function(){ dlgInfo("Couldn't get your location","Allow location for this page when your phone asks, or just type the place name."); },{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+}
+function actMapLink(a){ return (a&&a.lat!=null&&a.lng!=null) ? "https://maps.google.com/?q="+a.lat+","+a.lng : ""; }
+function actStart(){
+  var el=document.getElementById("actPlace"); if(el) _actPlace=el.value;
+  actLive={type:_actType,place:(_actPlace||"").trim(),lat:_actPin?_actPin.lat:null,lng:_actPin?_actPin.lng:null,start:Date.now()};
+  saveActLive(); renderWalks();
+}
+function actStop(){
+  if(!actLive) return;
+  var a=actLive; a.end=Date.now(); a.id="a"+Date.now().toString(36);
+  activities.push(a); saveActs(); actLive=null; saveActLive(); _actPin=null; _actPlace="";
+  renderWalks(); renderHome();
+}
+function actDiscard(){ dlgConfirm("Discard this session?","The timer will be thrown away and nothing is saved.","Discard",function(){ actLive=null; saveActLive(); renderWalks(); }); }
+function actRemove(id){ dlgConfirm("Delete this entry?","This removes it from the history.","Delete",function(){ activities=activities.filter(function(a){ return a.id!==id; }); saveActs(); renderWalks(); renderHome(); }); }
+function actManual(){
+  var el=document.getElementById("actPlace"); if(el) _actPlace=el.value;
+  var opts=ACT_TYPES.map(function(t){ return '<option value="'+t[0]+'"'+(t[0]===_actType?" selected":"")+'>'+t[1]+'</option>'; }).join("");
+  var d=new Date(); var pad=function(n){ return n<10?"0"+n:""+n; };
+  var nowStr=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+  dlgShow("Log a free run or play",
+    '<div class="usda-key-hint" style="margin:0 0 4px">What</div><select id="dlgAType" class="calc-select" style="width:100%;max-width:none">'+opts+'</select>'
+    +'<div class="usda-key-hint" style="margin:10px 0 4px">Where (optional)</div><input type="text" id="dlgAPlace" class="usda-key-input" maxlength="60" value="'+escapeHtml(_actPlace||"")+'" placeholder="e.g. Montrose Dog Beach">'
+    +'<div class="usda-key-hint" style="margin:10px 0 4px">How many minutes</div><input type="number" id="dlgAMin" class="usda-key-input" min="1" max="600" inputmode="decimal" placeholder="Minutes">'
+    +'<div class="usda-key-hint" style="margin:10px 0 4px">When it ended</div><input type="datetime-local" id="dlgAWhen" class="usda-key-input" value="'+nowStr+'">',
+    [{label:"Save",cls:"save-btn",fn:function(v,vals){
+        var mn=parseFloat(vals.dlgAMin); if(!(mn>=1&&mn<=600)){ dlgInfo("Minutes needed","Enter how long it lasted, from 1 to 600 minutes."); return; }
+        var end=vals.dlgAWhen?new Date(vals.dlgAWhen).getTime():Date.now(); if(!(end>0)) end=Date.now();
+        activities.push({id:"a"+Date.now().toString(36),type:vals.dlgAType||"other",place:(vals.dlgAPlace||"").trim(),lat:_actPin?_actPin.lat:null,lng:_actPin?_actPin.lng:null,start:end-mn*60000,end:end});
+        saveActs(); _actPin=null; _actPlace=""; renderWalks(); renderHome();
+      }},{label:"Cancel"}]);
+}
+function actGoHome(){ showTab("walks"); setTimeout(function(){ var c=document.getElementById("act-card"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },120); }
+function buildActivityCard(){
+  var nm=petName&&(""+petName).trim()?escapeHtml(petName):"your dog";
+  var h='<div class="guide-card" id="act-card"><div class="guide-title">&#127795; Free Runs &amp; Play</div>';
+  if(actLive){
+    var ti=actInfo(actLive.type);
+    h+='<div class="walk-live" style="text-align:center"><div style="font-size:15px">'+ti[2]+' '+ti[1]+(actLive.place?' &middot; '+escapeHtml(actLive.place):'')+'</div>'
+      +'<div class="walk-home-live" id="actLiveTime" style="font-size:34px;margin:6px 0">'+fmtDur((Date.now()-actLive.start)/1000)+'</div></div>'
+      +'<button class="save-btn" style="background:var(--bad)" onclick="actStop()">Stop &amp; save</button>'
+      +'<button class="addins-btn" style="margin-top:8px" onclick="actDiscard()">Discard</button>';
+  } else {
+    h+='<div class="usda-key-hint" style="margin-bottom:8px">Dog park, beach, yard, swim, fetch. Log how long '+nm+' played and where. It counts toward the daily goal time.</div><div class="dog-switch-row" style="margin:0 0 8px">';
+    ACT_TYPES.forEach(function(t){ h+='<button class="dog-chip'+(t[0]===_actType?" active":"")+'" onclick="actSetType(\''+t[0]+'\')">'+t[2]+' '+t[1]+'</button>'; });
+    h+='</div><input type="text" id="actPlace" class="usda-key-input" list="actPlaceList" maxlength="60" placeholder="Where? e.g. Montrose Dog Beach" value="'+escapeHtml(_actPlace||"")+'" oninput="actPlaceInput(this.value)">'
+      +'<datalist id="actPlaceList">'+actPlaces().map(function(x){ return '<option value="'+escapeHtml(x)+'">'; }).join("")+'</datalist>'
+      +'<button class="addins-btn" onclick="actPinHere()">'+(_actPin?'&#128205; Location pinned &mdash; tap to remove':'&#128205; Pin my location')+'</button>'
+      +'<button class="save-btn" onclick="actStart()">Start timer</button>'
+      +'<button class="addins-btn" style="margin-top:8px" onclick="actManual()">Log one by hand</button>';
+  }
+  var week=actMinutesSince(Date.now()-7*86400000), today=actMinutesSince(startOfToday());
+  h+='<div class="walk-stat-row" style="margin-top:12px"><div class="walk-stat"><span>Today</span><b>'+today+' min</b></div><div class="walk-stat"><span>7 days</span><b>'+week+' min</b></div><div class="walk-stat"><span>Sessions</span><b>'+activities.filter(function(a){ return a.end>=Date.now()-7*86400000; }).length+'</b></div></div>';
+  var recent=activities.slice().sort(function(a,b){ return b.end-a.end; }).slice(0,8);
+  if(recent.length){
+    h+='<div class="guide-section" style="margin-top:14px">Recent</div>';
+    recent.forEach(function(a){
+      var ti=actInfo(a.type), when=new Date(a.end), ml=actMapLink(a);
+      h+='<div class="med-hist-row"><span class="med-time" style="width:84px">'+when.toLocaleDateString([],{month:"short",day:"numeric"})+'<br>'+when.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+'</span>'
+        +'<span class="med-hist-main"><b>'+ti[2]+' '+ti[1]+' &middot; '+actMins(a)+' min</b>'+(a.place?'<br>'+escapeHtml(a.place):'')+(ml?'<br><a href="'+ml+'" target="_blank" rel="noopener" style="color:var(--tx)">Open pinned spot in Maps</a>':'')+'</span>'
+        +'<span class="fp-del" title="Delete" onclick="actRemove(\''+a.id+'\')">&times;</span></div>';
+    });
+  }
+  return h+'</div>';
+}
+setInterval(function(){ try{ var e=document.getElementById("actLiveTime"); if(e&&actLive) e.textContent=fmtDur((Date.now()-actLive.start)/1000); }catch(x){} },1000);
+function walkGoalProgress(){
+  var g=walkGoal(), t=walkTotals(startOfToday()), am=actMinutesSince(startOfToday());
+  var mins=t.sec/60+am;
+  var tp=Math.min(1,mins/g.min), dp=Math.min(1,(t.dist||0)/g.m);
+  return {g:g, t:t, am:am, mins:mins, tp:tp, dp:dp, pct:Math.round(Math.max(tp,dp)*100)};
+}
+function miniMeter(label,val,frac){
+  return '<div class="mini-meter"><div class="mm-top"><span>'+label+'</span><b>'+val+'</b></div><div class="mm-track"><div class="mm-fill" style="width:'+Math.round(Math.max(0,Math.min(1,frac))*100)+'%"></div></div></div>';
+}
+function buildWalkGoalCard(){
+  var pr=walkGoalProgress(), g=pr.g, nm=petName&&(""+petName).trim()?escapeHtml(petName):"your dog";
+  var h='<div class="gauge-card"><div class="g-title">Daily walk goal</div><div class="g-wrap">'+gaugeSvg(pr.pct/100)+'<div class="g-num">'+pr.pct+'%</div></div>'
+    +'<div class="g-sub">Goal: '+g.min+' min &middot; '+fmtDist(g.m)+'</div>'
+    +'<div class="mm-row">'+miniMeter("Time",Math.round(pr.mins)+" / "+g.min+" min",pr.tp)+miniMeter("Distance",fmtDist(pr.t.dist||0)+" / "+fmtDist(g.m),pr.dp)+'</div>'
+    +'<div class="usda-key-hint" style="margin-top:10px">Time counts walks and free runs. The goal is met when you reach either one. '+(g.custom?"Goal set by you.":"Suggested from "+nm+"\'s activity level &mdash; a general guide, not veterinary advice.")+'</div>'
+    +'<button class="addins-btn" onclick="walkGoalDialog()">Change walk goal</button></div>';
+  return h;
+}
+function walkGoalDialog(){
+  var g=walkGoal(), metric=UNITS==="metric";
+  var dv=metric ? Math.round(g.m/10)/100 : Math.round(g.m/1609.344*100)/100;
+  dlgShow("Daily walk goal",
+    '<div class="usda-key-hint" style="margin:0 0 4px">Minutes per day</div><input type="number" id="dlgGMin" class="usda-key-input" min="5" max="480" step="5" value="'+g.min+'">'
+    +'<div class="usda-key-hint" style="margin:10px 0 4px">Distance per day ('+(metric?"km":"miles")+')</div><input type="number" id="dlgGDist" class="usda-key-input" min="0.1" max="50" step="0.1" value="'+dv+'">'
+    +'<div class="usda-key-hint" style="margin-top:10px">The suggested goal comes from the activity level in the dog profile. Ask your vet what is right for your dog &mdash; breed, age and health all matter.</div>',
+    [{label:"Save goal",cls:"save-btn",fn:function(v,vals){
+        var mn=parseFloat(vals.dlgGMin), d=parseFloat(vals.dlgGDist);
+        if(!(mn>=5&&mn<=480)||!(d>0&&d<=50)){ dlgInfo("Check the numbers","Minutes should be 5 to 480, and distance more than 0."); return; }
+        walkGoalCustom={min:Math.round(mn),m:Math.round(metric?d*1000:d*1609.344)};
+        try{ localStorage.setItem("mya_walk_goal",JSON.stringify(walkGoalCustom)); }catch(e){}
+        renderWalks(); renderHome();
+      }},
+     {label:"Use the suggested goal",cls:"addins-btn",fn:function(){
+        walkGoalCustom=null; try{ localStorage.removeItem("mya_walk_goal"); }catch(e){}
+        renderWalks(); renderHome();
+      }},
+     {label:"Cancel"}]);
+}
 function buildHomeMeters(ds){
   var fedN=(fedLog[ds+"_am"]?1:0)+(fedLog[ds+"_pm"]?1:0);
   var mer=_calcState.mer||0;
   var calPct=mer>0?Math.min(999,Math.round(dayEatenKcal(ds)/mer*100)):0;
-  var t=walkTotals(startOfToday());
+  var ns=nutWeekScore(), wp=walkGoalProgress();
   return '<div class="hm-meters">'
     +'<div class="hm-m"><small>Meals</small><div class="hm-bar hm-b1">'+fedN+' of 2</div></div>'
     +'<div class="hm-m wide"><small>Calories</small><div class="hm-bar hm-b2">'+calPct+'%</div></div>'
     +'<div class="hm-m"><small>Treats</small><div class="hm-bar hm-b3">'+treatPctToday(ds)+'%</div></div>'
-    +'<div class="hm-m"><small>Walk</small><div class="hm-bar hm-b4">'+(t.n?fmtDist(t.dist):"none")+'</div></div>'
+    +'</div>'
+    +'<div class="hm-meters" style="margin-top:-6px">'
+    +'<div class="hm-m" onclick="showTab(\'nutrition\')" style="cursor:pointer"><small>Nutrition, this week</small><div class="hm-bar hm-b1">'+(ns?ns.pct+"% balanced":"no meals yet")+'</div></div>'
+    +'<div class="hm-m" onclick="showTab(\'walks\')" style="cursor:pointer"><small>Walk goal</small><div class="hm-bar hm-b4">'+wp.pct+'%</div></div>'
     +'</div>';
 }
 function buildVaccineGauge(){
@@ -5245,7 +5405,7 @@ var EXPORT_CATEGORIES = [
   { id:"healthlogs",   label:"Weight log &amp; symptom check-ins",              keys:["mya_weight_log","mya_symptoms"] },
   { id:"kitchen",      label:"Freezer inventory &amp; shopping checks",         keys:["mya_freezer","mya_shopping_checks"] },
   { id:"vaccines",     label:"Vaccine records",                                 keys:["mya_vaccines"] },
-  { id:"walks",        label:"Dog Walks (GPS routes &amp; history)",            keys:["mya_walks"] },
+  { id:"walks",        label:"Dog Walks (GPS routes &amp; history)",            keys:["mya_walks","mya_walk_goal","mya_activities"] },
   { id:"meds",         label:"Medications &amp; dose log",                      keys:["mya_meds","mya_med_log"] },
   { id:"usdakey",      label:"USDA API Key",                                    keys:["mya_usda_key"] }
 ];
@@ -6452,6 +6612,7 @@ function buildHomeWalkCard(){
     +'<div class="walk-home-top"><span class="walk-ico">'+icon("route",18)+'</span><span class="today-title">Walks</span></div>'
     +'<div class="usda-key-hint" style="margin:2px 0 10px">'+(t.n ? t.n+(t.n>1?" walks":" walk")+' today · '+fmtDist(t.dist)+' · '+Math.round(t.sec/60)+' min' : 'No walks logged today for '+nm+'.')+'</div>'
     +'<button class="fed-btn" onclick="homeStartWalk()">'+icon("circle-plus",14)+' Log Walk</button>'
+    +'<button class="addins-btn" onclick="actGoHome()">&#127795; Log a free run or play</button>'
     +'<button class="addins-btn" onclick="showTab(\'walks\')">History &amp; dog walker access</button>'
     +'</div>';
 }
@@ -6463,7 +6624,7 @@ function renderWalks(){
   if(WALKER_MODE){ el.innerHTML=buildWalkerView(); mountWalkMaps(); return; }
   var nm=petName?escapeHtml(petName):"your dog";
   var wk=walkTotals(Date.now()-7*86400000);
-  var html='<div class="guide-card">'
+  var html=buildWalkGoalCard()+'<div class="guide-card">'
     +'<div class="guide-title">'+icon("route",16)+' Log a Walk</div>';
   if(_walk){
     html+='<div id="walkLive" class="walk-live">'+walkLiveHtml()+'</div>'
@@ -6483,6 +6644,7 @@ function renderWalks(){
       +'</div>';
   }
   html+='</div>';
+  html+=buildActivityCard();
 
   html+='<div class="guide-card">'
     +'<div class="guide-title">'+icon("dashboard-grid",16)+' This Week</div>'
