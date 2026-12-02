@@ -77,7 +77,7 @@ From the Walks page, create a walker link and send it to your walker. They open 
 1. Create a repository and upload `canineos.html` (rename it to `index.html` if you want a shorter link).
 2. Go to **Settings → Pages**, set the source to the main branch, and save.
 3. After a minute or two, your app is live at `https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/`.
-4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.110) shows which version you are running.
+4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.111) shows which version you are running.
 
 ## Disclaimer
 
@@ -90,3 +90,10 @@ CANINEos is provided as-is for informational purposes only.
 - **No liability.** To the fullest extent permitted by law, the creator of CANINEos is not responsible or liable for any illness, injury, death, loss, or damage to any pet or person arising from use of, or reliance on, this app. You use CANINEos at your own risk.
 
 This notice is general and is not legal advice. If you distribute the app publicly, consider having an attorney review it.
+
+## Guide tab: choose your ingredients (v.111)
+The Guide tab now has picker cards for **Starches, Vegetables, Organs and Broths**, right under *Choose Your Dog's Proteins*. Tick what you want in the rotation and tap **Save & Rebuild Rotation**; anything unticked is swapped out of the 4-week plan automatically. **Reset to original list** restores the defaults. Allergies and "won't eat" foods still always win (they show as disabled).
+
+New foods: starches (brown rice, barley, millet, white potato, butternut squash), vegetables (broccoli, cauliflower, celery, cucumber, asparagus, kale, pumpkin), organs (turkey liver, lamb liver, chicken gizzard, turkey heart) and proteins (rabbit, venison, cod). Each shows a short prep/safety note.
+
+Honest note: nutrient values for the new foods are **estimates** scaled from typical USDA figures (the app can't look them up offline), so treat the nutrition meters as a guide and confirm homemade-diet changes with your vet.
