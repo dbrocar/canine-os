@@ -733,6 +733,7 @@ body{background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachm
 .mm-top b{color:var(--tx);font-weight:700;white-space:nowrap;}
 .mm-track{height:9px;border-radius:5px;background:rgba(var(--fg-rgb),.14);overflow:hidden;}
 .mm-fill{height:100%;border-radius:5px;background:var(--yel);}
+.ing-note{font-size:10px;line-height:1.35;color:var(--mu3);}
 </style>
 </head>
 <body>
@@ -741,7 +742,7 @@ body{background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachm
   <div class="header-top" style="padding-bottom:12px">
     <button class="back-home-btn" id="backHomeBtn" onclick="showTab('home')" style="visibility:hidden">&#8592; Home</button>
     <div style="flex:1;min-width:0;text-align:center">
-      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.110</span></div>
+      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.111</span></div>
       <div class="app-tagline">Precision Feeding, Automated</div>
     </div>
     <button class="back-home-spacer gear-btn" id="backHomeSpacer" onclick="showTab('settings')" aria-label="Settings"></button>
@@ -836,6 +837,25 @@ var FOODS = {
   "Sweet Potato (cooked)":mkN(0.5,0.0,8,13,90,3,5,5,0.2,0.02,0.1,0,0.2,5,15,380,0,0.1,0.5,0.03,0.02,0.2,0.2,0.08,0,3,6,0.07),
   "Oats (cooked)":     mkN(0.9,0.3,5,25,22,1,2,8,0.2,0.03,0.2,0,0.4,10,40,0,0,0.1,0,0.05,0.01,0.1,0.1,0.01,0,5,4,0.17),
   "White Rice (cooked)":mkN(0.6,0.1,1,14,15,0,1,4,0.1,0.01,0.1,0,0.4,2,10,0,0,0.0,0,0.01,0.01,0.4,0.1,0.04,0,2,2,0.10),
+  // Added in v.111 — ESTIMATES scaled from typical USDA values (per oz); confirm with your vet / USDA lookup
+  "Brown Rice (cooked)": mkN(0.737,0.255,2.835,23.53,22.396,1.417,2.268,12.474,0.159,0.028,0.17,0,2.778,4.252,76.545,0,0,0.028,0.17,0.028,0.003,0.425,0.085,0.043,0,1.134,2.551,0.255),
+  "Barley (cooked)": mkN(0.652,0.113,3.118,15.309,26.365,0.85,1.417,6.237,0.369,0.028,0.227,0,3.572,2.835,56.7,0,0,0.003,0.624,0.023,0.017,0.595,0.085,0.028,0,4.536,4.252,0.074),
+  "Millet (cooked)": mkN(0.992,0.283,0.85,28.35,17.577,0.567,0.85,12.474,0.17,0.043,0.255,0,0.255,2.835,141.75,0,0,0.009,0.057,0.031,0.023,0.369,0.048,0.028,0,5.386,2.835,0.077),
+  "White Potato (cooked)": mkN(0.539,0.028,2.268,11.34,92.988,1.134,1.701,6.237,0.085,0.043,0.085,0,0.085,1.417,11.34,0,0,0.011,0.567,0.028,0.006,0.397,0.142,0.085,0,2.551,3.969,0.043),
+  "Butternut Squash (cooked)": mkN(0.255,0.028,8.788,7.087,99.792,1.134,1.701,5.386,0.142,0.02,0.057,0,0.142,15.592,4.252,3005.1,0,0.369,0.312,0.014,0.006,0.198,0.113,0.028,0,4.536,2.268,0.057),
+  "Broccoli": mkN(0.68,0.113,11.34,18.994,83.065,11.623,17.577,5.953,0.198,0.014,0.113,0,0.454,28.35,17.01,396.9,0,0.425,39.973,0.017,0.034,0.17,0.17,0.057,0,30.618,11.34,0.057),
+  "Cauliflower": mkN(0.51,0.142,4.536,9.072,40.257,4.252,6.52,2.551,0.085,0.006,0.057,0,0.17,11.34,7.087,0,0,0.028,3.969,0.011,0.014,0.142,0.113,0.043,0,12.474,11.056,0.043),
+  "Celery": mkN(0.198,0.057,11.34,6.804,73.71,22.68,34.02,3.118,0.057,0.011,0.028,0,0.113,0,22.68,127.575,0,0.085,8.221,0.006,0.017,0.085,0.071,0.02,0,10.206,1.701,0.028),
+  "Cucumber": mkN(0.17,0.028,3.969,5.953,38.556,0.567,0.85,3.402,0.057,0.011,0.057,0,0.085,0,8.505,28.35,0,0.028,4.536,0.009,0.009,0.028,0.085,0.011,0,1.984,1.701,0.023),
+  "Asparagus": mkN(0.68,0.057,6.52,15.309,57.267,3.969,5.953,3.969,0.255,0.057,0.142,0,1.701,4.252,22.68,226.8,0,0.425,14.175,0.04,0.04,0.369,0.085,0.028,0,42.241,4.819,0.057),
+  "Kale": mkN(0.539,0.113,20.412,7.938,64.638,6.52,9.922,5.103,0.255,0.057,0.057,0,0.255,39.69,28.35,2268,0,0.198,118.503,0.014,0.02,0.142,0.028,0.04,0,3.685,0,0.113),
+  "Turkey Liver": mkN(5.953,1.559,1.984,85.05,65.205,22.68,34.02,5.67,2.268,0.142,0.992,0,15.309,36.855,198.45,3402,0,0.142,0,0.043,0.283,2.835,1.417,0.17,11.34,198.45,73.71,0.085),
+  "Lamb Liver": mkN(5.67,1.417,1.701,87.885,85.05,19.845,29.767,5.67,2.126,1.984,1.417,0,17.01,28.35,141.75,6804,5.67,0.142,0,0.057,0.992,4.536,1.701,0.113,24.097,70.875,85.05,0.085),
+  "Chicken Gizzard": mkN(5.018,0.595,3.118,36.855,53.865,19.845,29.767,3.969,0.709,0.057,0.765,0,5.67,11.34,113.4,11.34,0,0.085,0,0.009,0.057,1.134,0.198,0.028,0.227,11.34,42.525,0.028),
+  "Turkey Heart": mkN(4.819,1.276,2.835,56.7,65.205,19.845,29.767,5.67,1.417,0.113,0.85,0,8.505,17.01,141.75,0,0,0.085,0,0.028,0.227,1.417,0.567,0.085,2.835,1.417,42.525,0.028),
+  "Rabbit": mkN(6.18,0.652,3.402,62.37,93.555,11.34,17.01,7.087,0.936,0.057,0.652,0,2.835,28.35,141.75,0,0,0.142,0,0.028,0.043,1.843,0.227,0.142,1.701,2.835,28.35,0.014),
+  "Venison": mkN(6.492,0.68,1.417,56.7,93.555,14.175,21.262,6.237,0.964,0.085,0.822,0,2.551,14.175,28.35,0,0,0.057,0,0.057,0.142,1.701,0.227,0.113,1.786,1.417,28.35,0.014),
+  "Cod": mkN(5.046,0.198,4.536,39.123,117.085,15.309,22.963,9.072,0.113,0.009,0.142,0.028,9.355,51.03,1.417,11.34,11.34,0.17,0.028,0.023,0.02,0.595,0.057,0.057,0.255,1.984,22.68,0.006),
   // Vegetables
   "Green Beans":       mkN(0.5,0.1,12,10,60,2,3,6,0.2,0.02,0.1,0,0.1,15,8,30,0,0.1,5,0.02,0.02,0.1,0.05,0.02,0,8,5),
   "Zucchini":          mkN(0.5,0.1,6,16,90,2,3,7,0.1,0.02,0.1,0,0.1,20,15,10,0,0.1,2,0.02,0.02,0.2,0.1,0.04,0,15,8),
@@ -1151,13 +1171,22 @@ function regenerateRotation(){
       var base = (WEEKS_BASE[wk]||{})[dn];
       if(!base) return;
       var isAltDay = (dn==="Thu" || dn==="Sun");
-      var sub=function(v,opts){
-        if(!v || !foodExcluded(v)) return v;
-        var alt=exclPick(opts); return alt.length ? alt[(wk+dn.length)%alt.length] : v;
+      var sub=function(v,opts,off){
+        if(!v) return v;
+        var ok=exclPick(opts);
+        if(ok.indexOf(v)>=0) return v;                       // already in the picked, allowed list
+        if(!ok.length) return foodExcluded(v) ? v : v;
+        return ok[(wk+dn.length+(off||0))%ok.length];
+      };
+      var subO=function(v,off){
+        if(!v) return v;
+        var ok=exclPick(_ALL_OPTS.organ);
+        if(ok.indexOf(v)>=0) return v;
+        return ok.length ? ok[(wk+dn.length+(off||0))%ok.length] : null;
       };
       newWeeks[wk][dn] = {
-        am: meal(isAltDay?weekAlt[wk]:weekMainA[wk], sub(base.am.starch,_ALL_OPTS.starch), sub(base.am.veg,_ALL_OPTS.veg), base.am.organ ? (foodExcluded(base.am.organ) ? (exclPick(_ALL_OPTS.organ)[0]||null) : base.am.organ) : base.am.organ),
-        pm: meal(weekMainB[wk], sub(base.pm.starch,_ALL_OPTS.starch), sub(base.pm.veg,_ALL_OPTS.veg), base.pm.organ ? (foodExcluded(base.pm.organ) ? (exclPick(_ALL_OPTS.organ)[0]||null) : base.pm.organ) : base.pm.organ)
+        am: meal(isAltDay?weekAlt[wk]:weekMainA[wk], sub(base.am.starch,_ALL_OPTS.starch,0), sub(base.am.veg,_ALL_OPTS.veg,0), subO(base.am.organ,0)),
+        pm: meal(weekMainB[wk], sub(base.pm.starch,_ALL_OPTS.starch,1), sub(base.pm.veg,_ALL_OPTS.veg,1), subO(base.pm.organ,1))
       };
     });
   });
@@ -1267,7 +1296,7 @@ var PER_DOG_KEYS = ["mya_fed","mya_addins","mya_products_log","mya_notes","mya_s
   "mya_protein_swaps","mya_veg_swaps","mya_organ_swaps","mya_broth_swaps","mya_starch_swaps",
   "mya_amount_overrides","mya_selected_proteins","mya_pet_name","mya_pet_photo","mya_calc_state",
   "mya_dog_allergies","mya_dog_health_notes","mya_onboarded",
-  "mya_weight_log","mya_symptoms","mya_freezer","mya_shopping_checks","mya_walks","mya_food_prefs","mya_meds","mya_med_log","mya_pet_dob","mya_pet_breed","mya_vaccines","mya_treat_log","mya_walk_goal","mya_activities","mya_activity_live"];
+  "mya_weight_log","mya_symptoms","mya_freezer","mya_shopping_checks","mya_walks","mya_food_prefs","mya_meds","mya_med_log","mya_pet_dob","mya_pet_breed","mya_vaccines","mya_treat_log","mya_walk_goal","mya_activities","mya_activity_live","mya_ing_picks","mya_broth_pick"];
 var _PER_DOG_SET = {};
 for(var _pk=0;_pk<PER_DOG_KEYS.length;_pk++) _PER_DOG_SET[PER_DOG_KEYS[_pk]]=1;
 
@@ -1365,8 +1394,11 @@ var PROTEIN_CATALOG = [
   {name:"Veal",            category:"meat"},
   {name:"Bison",           category:"meat"},
   {name:"Duck",            category:"meat"},
+  {name:"Rabbit",          category:"meat"},
+  {name:"Venison",         category:"meat"},
   {name:"Sardines (canned)",category:"fish"},
-  {name:"Salmon (canned)", category:"fish"}
+  {name:"Salmon (canned)", category:"fish"},
+  {name:"Cod",             category:"fish"}
 ];
 var MAX_SELECTED_PROTEINS = 4;
 var DEFAULT_SELECTED_PROTEINS = ["Beef (85/15)","Ground Turkey","Pork Loin","Ground Chicken"];
@@ -1399,14 +1431,18 @@ function getActiveFishProteins(){
 // (defined later) holds a reference to these same array objects, so we mutate
 // them in place here rather than reassigning — that way existing references
 // automatically see the update instead of going stale.
+var brothPick = null;
 function refreshProteinOptionLists(){
   var active = selectedProteins.length ? selectedProteins.slice() : PROTEIN_CATALOG.map(function(c){return c.name;});
   var _ok = exclPick(active); if(_ok.length) active = _ok;
   PROTEIN_OPTIONS.length = 0;
   Array.prototype.push.apply(PROTEIN_OPTIONS, active);
   BROTH_OPTIONS.length = 0;
-  Array.prototype.push.apply(BROTH_OPTIONS, active);
+  var _bp = exclPick(brothPick||[]);
+  Array.prototype.push.apply(BROTH_OPTIONS, _bp.length ? _bp : active);
 }
+// Broth choices (Guide tab). null = follow the proteins picked above.
+try{ var _bpr=JSON.parse(localStorage.getItem("mya_broth_pick")||"null"); if(_bpr && _bpr.length) brothPick=_bpr; }catch(e){}
 var PROTEIN_OPTIONS = [];
 var BROTH_OPTIONS = [];
 refreshProteinOptionLists();
@@ -1418,17 +1454,68 @@ function saveSelectedProteins(list){
   regenerateRotation();
 }
 
-var VEG_OPTIONS = ["Green Beans","Zucchini","Bell Peppers","Carrots","Peas","Spinach","Romaine Lettuce"];
-var ORGAN_OPTIONS = ["Beef Liver","Chicken Liver","Beef Heart","Chicken Heart","Kidney"];
-var STARCH_OPTIONS = ["Quinoa (cooked)","Sweet Potato (cooked)","Oats (cooked)","White Rice (cooked)"];
-var _ALL_OPTS={starch:STARCH_OPTIONS.slice(), veg:VEG_OPTIONS.slice(), organ:ORGAN_OPTIONS.slice()};
+// Ingredient catalogs for the Guide-tab pickers. "def" = what the original rotation uses.
+var ING_CATALOG = {
+  starch:[
+    {name:"Quinoa (cooked)",def:1,note:"Rinse well, cook plain"},
+    {name:"Sweet Potato (cooked)",def:1,note:"Cooked, no skin, butter or sugar"},
+    {name:"Oats (cooked)",def:1,note:"Plain, no sugar or raisins"},
+    {name:"White Rice (cooked)",def:1,note:"Plain; gentle on tummies"},
+    {name:"Brown Rice (cooked)",note:"Cook soft; more fiber"},
+    {name:"Barley (cooked)",note:"Plain pearled barley"},
+    {name:"Millet (cooked)",note:"Plain; gluten-free"},
+    {name:"White Potato (cooked)",note:"Cooked & plain only; never raw or green"},
+    {name:"Butternut Squash (cooked)",note:"Cooked, no skin or seeds"}
+  ],
+  veg:[
+    {name:"Green Beans",def:1,note:"Plain, chopped"},
+    {name:"Zucchini",def:1,note:"Cooked or raw, chopped"},
+    {name:"Bell Peppers",def:1,note:"No stem or seeds"},
+    {name:"Carrots",def:1,note:"Cooked or finely grated"},
+    {name:"Peas",def:1,note:"Plain; keep portions modest"},
+    {name:"Spinach",def:1,note:"Small amounts (oxalates)"},
+    {name:"Romaine Lettuce",def:1,note:"Chopped; very low calorie"},
+    {name:"Broccoli",note:"Small amounts; can cause gas"},
+    {name:"Cauliflower",note:"Cooked; can cause gas"},
+    {name:"Celery",note:"Chop small (choking risk)"},
+    {name:"Cucumber",note:"Plain; very low calorie"},
+    {name:"Asparagus",note:"Cooked soft, woody ends removed"},
+    {name:"Kale",note:"Small amounts (oxalates)"},
+    {name:"Pumpkin (canned)",note:"100% pumpkin, NOT pie filling"}
+  ],
+  organ:[
+    {name:"Beef Liver",def:1,note:"Very rich; stick to plan amounts"},
+    {name:"Chicken Liver",def:1,note:"Very rich; stick to plan amounts"},
+    {name:"Beef Heart",def:1,note:"Lean, taurine-rich"},
+    {name:"Chicken Heart",def:1,note:"Lean, taurine-rich"},
+    {name:"Kidney",def:1,note:"Cooked; variety organ"},
+    {name:"Turkey Liver",note:"Very rich; stick to plan amounts"},
+    {name:"Lamb Liver",note:"Highest in vitamin A &amp; copper; small amounts"},
+    {name:"Chicken Gizzard",note:"Muscle-like variety meat"},
+    {name:"Turkey Heart",note:"Lean, taurine-rich"}
+  ]
+};
+function ingDefaults(kind){ return ING_CATALOG[kind].filter(function(c){return c.def;}).map(function(c){return c.name;}); }
+var ingPicks = {};
+try{ ingPicks = JSON.parse(localStorage.getItem("mya_ing_picks")||"{}") || {}; }catch(e){ ingPicks={}; }
+function ingSelected(kind){
+  var names=ING_CATALOG[kind].map(function(c){return c.name;});
+  var sel=(ingPicks[kind]||[]).filter(function(n){return names.indexOf(n)>=0;});
+  return sel.length ? sel : ingDefaults(kind);
+}
+var VEG_OPTIONS = [];
+var ORGAN_OPTIONS = [];
+var STARCH_OPTIONS = [];
+var _ALL_OPTS={starch:ingSelected("starch"), veg:ingSelected("veg"), organ:ingSelected("organ")};
 // Swap menus only offer foods that aren't ruled out. Lists are changed in place (SWAP_CONFIG holds references).
 function refreshIngredientOptionLists(){
+  _ALL_OPTS={starch:ingSelected("starch"), veg:ingSelected("veg"), organ:ingSelected("organ")};
   [["starch",STARCH_OPTIONS],["veg",VEG_OPTIONS],["organ",ORGAN_OPTIONS]].forEach(function(p){
     var ok=exclPick(_ALL_OPTS[p[0]]);
     p[1].length=0; Array.prototype.push.apply(p[1], ok);
   });
 }
+refreshIngredientOptionLists();
 
 
 // ── BUILT-IN TREAT RECIPES ────────────────────────────────────────────────────
@@ -2002,7 +2089,8 @@ function getEffectiveMeal(ds,slot,scheduledMeal){
 }
 
 function isFishMeal(proteinName){
-  return proteinName==="Sardines (canned)" || proteinName==="Salmon (canned)";
+  if(proteinName==="Sardines (canned)" || proteinName==="Salmon (canned)" || proteinName==="Cod") return true;
+  return false;
 }
 
 function suppNutr(overrides){
@@ -2968,6 +3056,115 @@ function applyProteinSelection(){
   saveSelectedProteins(_proteinDraft.slice());
   _proteinDraft=null;
   renderGuide();
+}
+
+// ── GUIDE-TAB PICKERS: starch / vegetable / organ / broth ─────────────────────
+var _ingDraft = {};
+var ING_META = {
+  starch:{icon:"&#127834;",title:"Choose Your Starches",min:1,
+    hint:"Pick the starches the rotation can use. Cook plain &mdash; no salt, butter, sugar or seasoning."},
+  veg:{icon:"&#129388;",title:"Choose Your Vegetables",min:1,
+    hint:"Pick the vegetables the rotation can use. Serve plain and chopped small. Never onion, garlic, chives, leeks, wild mushrooms, corn on the cob or avocado."},
+  organ:{icon:"&#129747;",title:"Choose Your Organs",min:1,
+    hint:"Organs are nutrient-dense (vitamin A, copper, iron), so portions stay small. Keep liver in the mix, and keep to the plan's amounts &mdash; a vet should guide any change."}
+};
+function ingDraftGet(kind){
+  if(!_ingDraft[kind]) _ingDraft[kind]=ingSelected(kind).slice();
+  _ingDraft[kind]=exclPick(_ingDraft[kind]);
+  return _ingDraft[kind];
+}
+function ingLabel(n){ return (n||"").replace(" (cooked)","").replace(" (canned)",""); }
+function buildIngPickerRows(kind){
+  var draft=ingDraftGet(kind), rows="";
+  ING_CATALOG[kind].forEach(function(c){
+    var ex=foodExcluded(c.name);
+    var checked=draft.indexOf(c.name)!==-1 && !ex;
+    rows+='<label class="protein-pick-item'+(checked?" checked":"")+(ex?" disabled":"")+'" style="align-items:flex-start">'
+      +'<input type="checkbox" '+(checked?"checked":"")+(ex?" disabled":"")+' onchange="toggleIngDraft(\''+kind+'\',\''+c.name.replace(/'/g,"\\'")+'\',this.checked)">'
+      +'<span style="flex:1;min-width:0"><span class="protein-pick-name" style="display:block">'+ingLabel(c.name)+'</span>'
+      +'<span class="ing-note">'+(ex?('<span style="color:var(--bad)">'+(ex==="allergy"?"allergy / avoid":"skips")+'</span>'):c.note)+'</span></span>'
+      +'</label>';
+  });
+  return rows;
+}
+function toggleIngDraft(kind,name,checked){
+  var d=ingDraftGet(kind);
+  if(checked){ if(d.indexOf(name)===-1) d.push(name); }
+  else _ingDraft[kind]=d.filter(function(n){return n!==name;});
+  var g=document.getElementById("ingGrid_"+kind); if(g) g.innerHTML=buildIngPickerRows(kind);
+  var c=document.getElementById("ingCount_"+kind); if(c) c.innerHTML=_ingDraft[kind].length+" selected";
+}
+function applyIngSelection(kind){
+  var d=ingDraftGet(kind);
+  if(d.length<ING_META[kind].min){ dlgInfo("Pick at least one","Choose at least one "+kind.replace("veg","vegetable")+" so the meal plan has something to use."); return; }
+  ingPicks[kind]=d.slice();
+  try{ localStorage.setItem("mya_ing_picks",JSON.stringify(ingPicks)); }catch(e){}
+  _ingDraft[kind]=null;
+  refreshIngredientOptionLists(); regenerateRotation(); renderGuide();
+}
+function resetIngSelection(kind){
+  delete ingPicks[kind];
+  try{ localStorage.setItem("mya_ing_picks",JSON.stringify(ingPicks)); }catch(e){}
+  _ingDraft[kind]=null;
+  refreshIngredientOptionLists(); regenerateRotation(); renderGuide();
+}
+function buildIngPickerCard(kind){
+  var m=ING_META[kind], d=ingDraftGet(kind);
+  return '<div class="guide-card" id="'+kind+'-card">'
+    +'<div class="guide-title">'+m.icon+' '+m.title+'</div>'
+    +'<div class="usda-key-hint" style="margin-bottom:8px">'+m.hint+' Foods you pick are rotated through the 4-week plan; anything you don\'t pick is swapped out automatically.</div>'
+    +'<div class="protein-pick-count" id="ingCount_'+kind+'">'+d.length+' selected</div>'
+    +'<div class="protein-pick-grid" id="ingGrid_'+kind+'">'+buildIngPickerRows(kind)+'</div>'
+    +'<button class="save-btn" onclick="applyIngSelection(\''+kind+'\')">Save &amp; Rebuild Rotation</button>'
+    +'<button class="save-btn" style="background:transparent;color:var(--mu2);border:1px solid rgba(var(--fg-rgb),0.2);margin-top:6px" onclick="resetIngSelection(\''+kind+'\')">Reset to original list</button>'
+    +'<div class="ing-note" style="margin-top:8px">Newly added foods use estimated nutrient values (typical USDA figures). Confirm any homemade-diet change with your vet.</div>'
+    +'</div>';
+}
+// Broth
+var _brothDraft=null;
+function brothDraftGet(){
+  if(_brothDraft===null) _brothDraft=(brothPick&&brothPick.length?brothPick:(selectedProteins.length?selectedProteins:[])).slice();
+  _brothDraft=exclPick(_brothDraft); return _brothDraft;
+}
+function buildBrothRows(){
+  var d=brothDraftGet(), rows="";
+  PROTEIN_CATALOG.forEach(function(c){
+    var ex=foodExcluded(c.name), checked=d.indexOf(c.name)!==-1 && !ex;
+    rows+='<label class="protein-pick-item'+(checked?" checked":"")+(ex?" disabled":"")+'">'
+      +'<input type="checkbox" '+(checked?"checked":"")+(ex?" disabled":"")+' onchange="toggleBrothDraft(\''+c.name.replace(/'/g,"\\'")+'\',this.checked)">'
+      +'<span class="protein-pick-name">'+shortProtLabel(c.name)+' broth</span>'
+      +(ex?'<span class="protein-pick-fish" style="color:var(--bad)">'+(ex==="allergy"?"allergy / avoid":"skips")+'</span>':'')
+      +'</label>';
+  });
+  return rows;
+}
+function toggleBrothDraft(name,checked){
+  var d=brothDraftGet();
+  if(checked){ if(d.indexOf(name)===-1) d.push(name); } else _brothDraft=d.filter(function(n){return n!==name;});
+  var g=document.getElementById("brothGrid"); if(g) g.innerHTML=buildBrothRows();
+  var c=document.getElementById("brothCount"); if(c) c.innerHTML=_brothDraft.length+" selected";
+}
+function applyBrothSelection(){
+  var d=brothDraftGet();
+  if(!d.length){ dlgInfo("Pick at least one","Choose at least one broth, or tap Follow my proteins."); return; }
+  brothPick=d.slice();
+  try{ localStorage.setItem("mya_broth_pick",JSON.stringify(brothPick)); }catch(e){}
+  _brothDraft=null; refreshProteinOptionLists(); renderGuide();
+}
+function resetBrothSelection(){
+  brothPick=null; try{ localStorage.removeItem("mya_broth_pick"); }catch(e){}
+  _brothDraft=null; refreshProteinOptionLists(); renderGuide();
+}
+function buildBrothCard(){
+  var d=brothDraftGet();
+  return '<div class="guide-card" id="broth-card">'
+    +'<div class="guide-title">&#127858; Choose Your Broths</div>'
+    +'<div class="usda-key-hint" style="margin-bottom:8px">Broth is the small spoonful added to each meal. By default it matches the day\'s protein; pick here which broths appear in the Swap Broth menu. Use plain, <b>no-salt-added</b> broth only &mdash; never onion, garlic or seasoning. Store-bought: check the label.</div>'
+    +'<div class="protein-pick-count" id="brothCount">'+(brothPick&&brothPick.length?d.length+" selected":"Following your proteins")+'</div>'
+    +'<div class="protein-pick-grid" id="brothGrid">'+buildBrothRows()+'</div>'
+    +'<button class="save-btn" onclick="applyBrothSelection()">Save Broth Choices</button>'
+    +'<button class="save-btn" style="background:transparent;color:var(--mu2);border:1px solid rgba(var(--fg-rgb),0.2);margin-top:6px" onclick="resetBrothSelection()">Follow my proteins</button>'
+    +'</div>';
 }
 
 // ── ONBOARDING WALKTHROUGH (first launch + replayable from Guide tab) ────────
@@ -4684,7 +4881,8 @@ function renderGuide(){
     "Ground Chicken":{fat:"Lean",tag:"lean"}, "Pork Loin":{fat:"Lean",tag:"lean"},
     "Lamb":{fat:"Moderate",tag:"mod"}, "Veal":{fat:"Lean",tag:"lean"},
     "Bison":{fat:"Lean",tag:"lean"}, "Duck":{fat:"Moderate&ndash;High",tag:"mod"},
-    "Sardines (canned)":{fat:"High &ndash; Omega-3s",tag:"high"}, "Salmon (canned)":{fat:"High &ndash; Omega-3s",tag:"high"}
+    "Sardines (canned)":{fat:"High &ndash; Omega-3s",tag:"high"}, "Salmon (canned)":{fat:"High &ndash; Omega-3s",tag:"high"},
+    "Rabbit":{fat:"Lean",tag:"lean"}, "Venison":{fat:"Lean",tag:"lean"}, "Cod":{fat:"Lean fish",tag:"lean"}
   };
   var activeList = selectedProteins.length ? selectedProteins : PROTEIN_CATALOG.map(function(c){return c.name;});
   for(var i=0;i<activeList.length;i++){
@@ -4697,6 +4895,7 @@ function renderGuide(){
   }
   html+='<div style="font-size:10px;color:var(--mu3);margin-top:8px">Rotate to ensure nutritional variety &bull; Change your lineup above</div>';
   html+='</div>';
+  html+=buildIngPickerCard("starch")+buildIngPickerCard("veg")+buildIngPickerCard("organ")+buildBrothCard();
 
   // ══════════════════════════════════════════════════════════════════════
   // MEAL PLAN ADVISOR — bottom of the page
@@ -5401,7 +5600,7 @@ var EXPORT_CATEGORIES = [
   { id:"suppchecks",   label:"Supplement Checkboxes (eggshell, herb cube, etc.)",keys:["mya_supp_checks"] },
   { id:"customaddins", label:"Custom Ingredients Added via USDA Lookup",         keys:["mya_custom_addins"] },
   { id:"products",     label:"My Recipe Box (custom products) &amp; product servings logged", keys:["mya_custom_products","mya_products_log"] },
-  { id:"petsettings",  label:"Pet profile (name, photo, breed, weight, allergies)",       keys:["mya_pet_name","mya_pet_photo","mya_calc_state","mya_food_prefs","mya_pet_dob","mya_pet_breed","mya_dog_allergies","mya_dog_health_notes","mya_selected_proteins"] },
+  { id:"petsettings",  label:"Pet profile (name, photo, breed, weight, allergies)",       keys:["mya_pet_name","mya_pet_photo","mya_calc_state","mya_food_prefs","mya_pet_dob","mya_pet_breed","mya_dog_allergies","mya_dog_health_notes","mya_selected_proteins","mya_ing_picks","mya_broth_pick"] },
   { id:"healthlogs",   label:"Weight log &amp; symptom check-ins",              keys:["mya_weight_log","mya_symptoms"] },
   { id:"kitchen",      label:"Freezer inventory &amp; shopping checks",         keys:["mya_freezer","mya_shopping_checks"] },
   { id:"vaccines",     label:"Vaccine records",                                 keys:["mya_vaccines"] },
