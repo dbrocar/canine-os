@@ -11,12 +11,13 @@ A free, single-file web app for planning and tracking homemade dog food. Open it
 - **Allergies and food preferences** – tick foods your dog loves or skips, and add your own foods (checked against a safe / limit / avoid list). Allergies and skipped foods are kept out of the feeding schedule.
 - **Nutrition and meal plan** – AAFCO-based targets, ingredient swaps, amount adjustments, and a calendar view.
 - **Treats and extras** – tap **Add a treat** on Home to log a store-bought treat (enter the calories from the bag), a homemade treat from the Recipe Box, or any extra food. Everything counts toward a daily treat budget of about 10% of calories.
-- **Dog walk tracker** – GPS walks with a street map of the route, plus a link you can send your dog walker so they can log a walk from their phone.
+- **Free runs and play** – log dog park, beach, yard, swim, and fetch sessions with a timer (or by hand), the place name, and an optional pinned location. The time counts toward the daily goal.
+- **Dog walk tracker** – a daily walk goal (suggested from your dog's activity level, or set your own) with time and distance meters, plus GPS walks with a street map of the route, plus a link you can send your dog walker so they can log a walk from their phone.
 - **Medication log** – record each medication, dose, and the date and time every dose was given; copy the log for your vet, and create calendar reminders for doses.
 - **Vaccine records** – date given and next due date, with Home reminders and calendar alerts (30 days and 7 days before, and the morning of).
 - **Health and utilities** – weight log, symptoms, freezer inventory, recipe box, safe-food reference.
 - **Multiple dogs** – each dog gets their own profile, log, walks, and settings.
-- **Look and feel** – a slate-and-yellow style with at-a-glance meters (meals, calories, treats, walk) on Today and gauges for vaccines and daily calories. The original dark style is still available under More → Profile & Settings → Appearance.
+- **Look and feel** – a slate-and-yellow style with at-a-glance meters (meals, calories, treats, nutrition balance, walk goal) on Today and gauges for vaccines and daily calories. The original dark style is still available under More → Profile & Settings → Appearance.
 - **Backup** – export your data to a file, and restore it later by choosing that file.
 
 ## Finding your way around
@@ -55,6 +56,7 @@ https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/
 - Everything is stored **on your own device**, in your browser. There is no account and no server.
 - Clearing your browser data deletes it, so use **More → Tools & Backup → Export / Import Data** to back up regularly.
 - Data stays in the browser it was entered in. A Home Screen icon added from a different browser starts empty, so export first and import there.
+- A pinned location is stored only on your device. It is saved as coordinates and opens in Google Maps when you tap its link.
 - Street maps load from OpenStreetMap when you view a walk, so the map provider can see the general area being displayed.
 - The optional USDA food-data lookup uses a free API key that you enter yourself.
 
@@ -75,7 +77,7 @@ From the Walks page, create a walker link and send it to your walker. They open 
 1. Create a repository and upload `canineos.html` (rename it to `index.html` if you want a shorter link).
 2. Go to **Settings → Pages**, set the source to the main branch, and save.
 3. After a minute or two, your app is live at `https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/`.
-4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.108) shows which version you are running.
+4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.110) shows which version you are running.
 
 ## Disclaimer
 
