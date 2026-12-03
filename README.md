@@ -77,7 +77,7 @@ From the Walks page, create a walker link and send it to your walker. They open 
 1. Create a repository and upload `canineos.html` (rename it to `index.html` if you want a shorter link).
 2. Go to **Settings → Pages**, set the source to the main branch, and save.
 3. After a minute or two, your app is live at `https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/`.
-4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.115) shows which version you are running.
+4. To update, upload the new file over the old one. GitHub can take a minute or two to republish. The version number under the app title (for example v.117) shows which version you are running.
 
 ## Disclaimer
 
@@ -91,14 +91,14 @@ CANINEos is provided as-is for informational purposes only.
 
 This notice is general and is not legal advice. If you distribute the app publicly, consider having an attorney review it.
 
-## Guide tab: choose your ingredients (v.115)
+## Guide tab: choose your ingredients (v.117)
 The Guide tab now has picker cards for **Starches, Vegetables, Organs and Broths**, right under *Choose Your Dog's Proteins*. Tick what you want in the rotation and tap **Save & Rebuild Rotation**; anything unticked is swapped out of the 4-week plan automatically. **Reset to original list** restores the defaults. Allergies and "won't eat" foods still always win (they show as disabled).
 
 New foods: starches (brown rice, barley, millet, white potato, butternut squash), vegetables (broccoli, cauliflower, celery, cucumber, asparagus, kale, pumpkin), organs (turkey liver, lamb liver, chicken gizzard, turkey heart) and proteins (rabbit, venison, cod). Each shows a short prep/safety note.
 
 Honest note: nutrient values for the new foods are **estimates** scaled from typical USDA figures (the app can't look them up offline), so treat the nutrition meters as a guide and confirm homemade-diet changes with your vet.
 
-## Packaged food from a label photo (v.115)
+## Packaged food from a label photo (v.117)
 Guide tab, My Recipe Box, then **Add Packaged Food (photo of label)**. Take or upload up to 3 photos (Guaranteed Analysis, calorie line, ingredients), fill in or check the numbers, and save. The food then appears in the Recipe Box (1 serving = the grams you set) and as an ingredient you can log by ounce, so it counts in Nutrition and in calories.
 
 - **Insert from photo** reads the label text and fills in the form (it prepares the photo first, e.g. flips white-on-black labels). The first time it downloads a text reader, so it needs internet once; it is best-effort and untested on a real iPhone. Use a close, sharp, well-lit photo of just the Guaranteed Analysis, and always check each number against the bag.
@@ -106,8 +106,19 @@ Guide tab, My Recipe Box, then **Add Packaged Food (photo of label)**. Take or u
 - Only nutrients printed on the label are counted; blanks count as 0. Calories come from kcal/kg if entered, otherwise a rough estimate.
 - Photos are stored on the device and included in the backup export (they can make the backup file larger).
 
-## Home: what was actually fed (v.115)
+## Home: what was actually fed (v.117)
 After you tap **Mark Fed**, that meal on Home switches from the suggested meal to what was actually fed: swapped ingredients, the amount of each in ounces, any broth you swapped in, extra items from Additional Items and any Recipe Box products logged for that meal. Un-fed meals still show the suggestion.
 
-## Home profile button and text size (v.115)
+## Home profile button and text size (v.117)
 The long "Edit full profile" link on Home is now a small **Edit profile** button. Body text (descriptions, meal lines, notes, list items, forms) is larger across the app; titles and navigation are unchanged.
+
+## Home shortcuts (v.117)
+Tapping a meal (AM or PM) in Home's Feeding Schedule now opens the Feeding Schedule screen, where you swap and select items. The Mark Fed button still just marks the meal fed. The Edit profile button and the Dog Profile card use a dog-face icon instead of a person.
+
+## Manual walks with a start and end place (v.117)
+Walks page, Log a Walk, **Log one by hand instead**. Type where the walk started and ended (a place, address or intersection), or tap **Here** to use your current location for either end. The app looks the places up (OpenStreetMap), finds the walking route, and saves the walk to history with the distance, an estimated time (or the minutes you enter), the "from -> to" line and the route map (a street map when online, a line drawing otherwise).
+
+- Looking up places and the route needs internet. If the route can't be found, the walk is saved with a straight line between the two places and marked "(straight line)". If the places can't be looked up at all, nothing is saved and you are told why.
+- Leaving the start and end blank still works the old way: just minutes (and optional distance).
+- A "When it finished" field lets you log a walk from earlier.
+- Untested on a real iPhone; place lookup and routing depend on free public services.
