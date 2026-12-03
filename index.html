@@ -747,7 +747,7 @@ body{background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachm
   <div class="header-top" style="padding-bottom:12px">
     <button class="back-home-btn" id="backHomeBtn" onclick="showTab('home')" style="visibility:hidden">&#8592; Home</button>
     <div style="flex:1;min-width:0;text-align:center">
-      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.115</span></div>
+      <div class="app-title">CANINE<span style="color:var(--tx)">os</span> <span class="version-tag">v.117</span></div>
       <div class="app-tagline">Precision Feeding, Automated</div>
     </div>
     <button class="back-home-spacer gear-btn" id="backHomeSpacer" onclick="showTab('settings')" aria-label="Settings"></button>
@@ -773,7 +773,7 @@ body{background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachm
 
 <script>
 // ── Icon pack (CANINEos techy-modern UI icons; stroke uses currentColor) ──
-var ICONS = {"checkmark-badge": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12L5 10L9 14L19 4L21 6L9 18L3 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg>", "approval-square": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9L9 3H15L21 9V15L15 21H9L3 15V9Z\"/><path d=\"M9 12L11 14L15 10\"/></svg>", "file-document": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4H20V20H4V4Z\"/><path d=\"M8 8H16\"/><path d=\"M8 12H14\"/><path d=\"M8 16H12\"/></svg>", "profile-user": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M5.5 20C5.5 16.5 8.5 14 12 14C15.5 14 18.5 16.5 18.5 20\"/></svg>", "settings-gear": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19 12H21\"/><path d=\"M3 12H5\"/><path d=\"M12 5V3\"/><path d=\"M12 21V19\"/><path d=\"M17.5 6.5L19 5\"/><path d=\"M5 19L6.5 17.5\"/><path d=\"M17.5 17.5L19 19\"/><path d=\"M5 5L6.5 6.5\"/></svg>", "hamburger-menu": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12H21\"/><path d=\"M3 6H21\"/><path d=\"M3 18H21\"/></svg>", "dashboard-grid": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2L2 7L12 12L22 7L12 2Z\"/><path d=\"M2 17L12 22L22 17\"/><path d=\"M2 12L12 17L22 12\"/></svg>", "app-grid": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4H10V10H4V4Z\"/><path d=\"M14 4H20V10H14V4Z\"/><path d=\"M4 14H10V20H4V14Z\"/><path d=\"M14 14H20V20H14V14Z\"/></svg>", "bulleted-list": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 4L18 4\"/><path d=\"M6 12L18 12\"/><path d=\"M6 20L18 20\"/><circle cx=\"4\" cy=\"4\" r=\"1.5\"/><circle cx=\"4\" cy=\"12\" r=\"1.5\"/><circle cx=\"4\" cy=\"20\" r=\"1.5\"/></svg>", "star-favorite": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2L15.5 9.5L23 10.5L17.5 15.5L19 23L12 19L5 23L6.5 15.5L1 10.5L8.5 9.5L12 2Z\"/></svg>", "monitor-display": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21H16\"/><path d=\"M12 17V21\"/></svg>", "terminal-code": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 16V8A2 2 0 0 0 19 6H5A2 2 0 0 0 3 8V16A2 2 0 0 0 5 18H19A2 2 0 0 0 21 16Z\"/><path d=\"M7 10H9\"/><path d=\"M7 13H12\"/><path d=\"M15 10H17\"/><path d=\"M15 13H17\"/></svg>", "circle-plus": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 8V16\"/><path d=\"M8 12H16\"/></svg>", "close-cancel": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4H20V20H4V4Z\" opacity=\"0\"/><path d=\"M8 8L16 16\"/><path d=\"M16 8L8 16\"/></svg>", "chevron-down": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9L12 15L18 9\"/></svg>", "chevron-right": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6L15 12L9 18\"/></svg>"};
+var ICONS = {"dog": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7.5 6.5C9 5.5 15 5.5 16.5 6.5C17.8 9 17.8 15 16 17.5C14.5 19.3 9.5 19.3 8 17.5C6.2 15 6.2 9 7.5 6.5Z\"/><path d=\"M7.5 7C5.3 6.5 3.5 9.5 4 13C4.3 15 6 15.5 7 14\"/><path d=\"M16.5 7C18.7 6.5 20.5 9.5 20 13C19.7 15 18 15.5 17 14\"/><circle cx=\"10\" cy=\"11\" r=\"0.6\" fill=\"currentColor\"/><circle cx=\"14\" cy=\"11\" r=\"0.6\" fill=\"currentColor\"/><path d=\"M10.8 14.5H13.2L12 15.8Z\" fill=\"currentColor\"/><path d=\"M12 15.8V17.2\"/></svg>", "checkmark-badge": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12L5 10L9 14L19 4L21 6L9 18L3 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg>", "approval-square": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9L9 3H15L21 9V15L15 21H9L3 15V9Z\"/><path d=\"M9 12L11 14L15 10\"/></svg>", "file-document": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4H20V20H4V4Z\"/><path d=\"M8 8H16\"/><path d=\"M8 12H14\"/><path d=\"M8 16H12\"/></svg>", "profile-user": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M5.5 20C5.5 16.5 8.5 14 12 14C15.5 14 18.5 16.5 18.5 20\"/></svg>", "settings-gear": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19 12H21\"/><path d=\"M3 12H5\"/><path d=\"M12 5V3\"/><path d=\"M12 21V19\"/><path d=\"M17.5 6.5L19 5\"/><path d=\"M5 19L6.5 17.5\"/><path d=\"M17.5 17.5L19 19\"/><path d=\"M5 5L6.5 6.5\"/></svg>", "hamburger-menu": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12H21\"/><path d=\"M3 6H21\"/><path d=\"M3 18H21\"/></svg>", "dashboard-grid": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2L2 7L12 12L22 7L12 2Z\"/><path d=\"M2 17L12 22L22 17\"/><path d=\"M2 12L12 17L22 12\"/></svg>", "app-grid": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4H10V10H4V4Z\"/><path d=\"M14 4H20V10H14V4Z\"/><path d=\"M4 14H10V20H4V14Z\"/><path d=\"M14 14H20V20H14V14Z\"/></svg>", "bulleted-list": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 4L18 4\"/><path d=\"M6 12L18 12\"/><path d=\"M6 20L18 20\"/><circle cx=\"4\" cy=\"4\" r=\"1.5\"/><circle cx=\"4\" cy=\"12\" r=\"1.5\"/><circle cx=\"4\" cy=\"20\" r=\"1.5\"/></svg>", "star-favorite": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2L15.5 9.5L23 10.5L17.5 15.5L19 23L12 19L5 23L6.5 15.5L1 10.5L8.5 9.5L12 2Z\"/></svg>", "monitor-display": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21H16\"/><path d=\"M12 17V21\"/></svg>", "terminal-code": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 16V8A2 2 0 0 0 19 6H5A2 2 0 0 0 3 8V16A2 2 0 0 0 5 18H19A2 2 0 0 0 21 16Z\"/><path d=\"M7 10H9\"/><path d=\"M7 13H12\"/><path d=\"M15 10H17\"/><path d=\"M15 13H17\"/></svg>", "circle-plus": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 8V16\"/><path d=\"M8 12H16\"/></svg>", "close-cancel": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4H20V20H4V4Z\" opacity=\"0\"/><path d=\"M8 8L16 16\"/><path d=\"M16 8L8 16\"/></svg>", "chevron-down": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9L12 15L18 9\"/></svg>", "chevron-right": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6L15 12L9 18\"/></svg>"};
 function icon(name, size){
   var svg = ICONS[name];
   if(!svg) return '';
@@ -4843,7 +4843,7 @@ function buildTodayFeedingCard(ds){
     var slot=slots[i][0], label=slots[i][1];
     var key=ds+"_"+slot, fed=!!fedLog[key];
     var m=getEffectiveMeal(ds,slot,dm[slot]);
-    h+='<div class="today-slot'+(fed?" fed":"")+'">'
+    h+='<div class="today-slot'+(fed?" fed":"")+'" style="cursor:pointer" onclick="homeSlotTap(event)">'
       +'<div class="today-slot-top"><span class="home-meal-label">'+label+'</span>'
       +'<span class="today-status">'+(fed?"&#10003; Fed":"Not yet")+'</span></div>'
       +(m ? (fed ? buildFedSummary(ds,slot,m)
@@ -4856,6 +4856,11 @@ function buildTodayFeedingCard(ds){
     +'<button class="addins-btn" style="padding:9px 0;font-size:11px" onclick="showTab(\'calendar\')">Open full feeding schedule &rarr;</button>'
     +'</div>';
   return h;
+}
+// Tapping a meal on Home opens the Feeding Schedule (where items are swapped/selected). Buttons keep their own action.
+function homeSlotTap(ev){
+  var t=ev&&ev.target; if(t && t.closest && t.closest("button")) return;
+  showTab("calendar");
 }
 // Once a meal is checked Fed, show what was actually fed: swaps, amounts, broth, extras and logged products.
 function buildFedSummary(ds,slot,m){
@@ -4891,7 +4896,7 @@ function renderHome(){
     +'<div class="home-profile-info">'
     +'<input type="text" id="petNameInput" class="pet-name-input" placeholder="Your dog\'s name" oninput="savePetName(this.value)">'
     +'<div class="home-profile-sub" id="appSub"></div>'
-    +'<button class="home-profile-edit" onclick="goToDogProfile()">'+icon("profile-user",13)+' Edit profile</button>'
+    +'<button class="home-profile-edit" onclick="goToDogProfile()">'+icon("dog",17)+' Edit profile</button>'
     +'</div>'
     +'</div>';
 
@@ -5309,7 +5314,7 @@ function buildIdentityHtml(){
 
 function buildDogProfileCardHtml(){
   return '<div class="guide-card" id="dog-profile-card">'
-    +'<div class="guide-title">'+icon("profile-user",16)+' Dog Profile</div>'
+    +'<div class="guide-title">'+icon("dog",16)+' Dog Profile</div>'
     +buildIdentityHtml()
 
     +'<div class="guide-section">Daily Calorie &amp; Feeding Calculator</div>'
@@ -6805,17 +6810,67 @@ function renderHomeIfVisible(){
 }
 
 // ── manual log ─────────────────────────────────────────────────────────────
+var _manPin={s:null,e:null};
+function manStatus(m,err){ var e=document.getElementById("manWalkStatus"); if(e){ e.className="usda-status"+(err?" err":""); e.innerHTML=m; } }
+function manPinHere(which){
+  if(!navigator.geolocation){ manStatus("This browser can't share your location. Type the place instead.",true); return; }
+  manStatus("Getting your location&hellip;");
+  navigator.geolocation.getCurrentPosition(function(pos){
+    _manPin[which]={lat:Math.round(pos.coords.latitude*1e5)/1e5,lng:Math.round(pos.coords.longitude*1e5)/1e5};
+    var el=document.getElementById(which==="s"?"manWalkS":"manWalkE"); if(el) el.value="My location";
+    manStatus("Saved your current location as the "+(which==="s"?"start":"end")+".");
+  },function(){ manStatus("Couldn't get your location. Allow location for this page, or type the place.",true); },{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+}
+function manGeocode(q,cb){
+  fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q))
+    .then(function(r){ return r.json(); })
+    .then(function(a){ if(a&&a[0]) cb(null,{lat:+a[0].lat,lng:+a[0].lon,label:(a[0].display_name||q).split(",").slice(0,2).join(",")}); else cb("notfound"); })
+    .catch(function(){ cb("offline"); });
+}
+function manRoute(a,b,cb){
+  var url="https://routing.openstreetmap.de/routed-foot/route/v1/foot/"+a.lng+","+a.lat+";"+b.lng+","+b.lat+"?overview=full&geometries=geojson";
+  fetch(url).then(function(r){ return r.json(); }).then(function(j){
+    var r=j&&j.routes&&j.routes[0]; if(!r||!r.geometry) throw new Error("none");
+    var c=r.geometry.coordinates.map(function(q){ return [Math.round(q[1]*1e5)/1e5,Math.round(q[0]*1e5)/1e5]; });
+    var step=Math.max(1,Math.ceil(c.length/240)), pts=[];
+    for(var i=0;i<c.length;i+=step) pts.push(c[i]);
+    if(pts[pts.length-1]!==c[c.length-1]) pts.push(c[c.length-1]);
+    cb(null,{pts:pts,dist:r.distance});
+  }).catch(function(){
+    cb("noroute",{pts:[[a.lat,a.lng],[b.lat,b.lng]],dist:walkHaversine([a.lat,a.lng],[b.lat,b.lng])});
+  });
+}
 function saveManualWalk(){
-  var mins=parseFloat((document.getElementById("manWalkMins")||{}).value)||0;
-  var dist=parseFloat((document.getElementById("manWalkDist")||{}).value)||0;
-  var by=((document.getElementById("manWalkBy")||{}).value||"").trim().slice(0,40);
-  if(mins<=0){ alert("Enter how many minutes the walk took."); return; }
-  var meters=UNITS==="metric" ? dist*1000 : dist*1609.344;
-  var end=Date.now(), start=end-mins*60000;
-  var all=getWalks();
-  all.push({ id:"w"+start.toString(36)+"m", start:start, end:end, dist:Math.round(meters), by:by, dog:petName||"", pts:[], manual:true });
-  putWalks(all);
-  renderWalks();
+  var g=function(id){ return (document.getElementById(id)||{}).value||""; };
+  var sTxt=g("manWalkS").trim(), eTxt=g("manWalkE").trim();
+  var mins=parseFloat(g("manWalkMins"))||0, dist=parseFloat(g("manWalkDist"))||0, by=g("manWalkBy").trim().slice(0,40);
+  var whenV=g("manWalkWhen"), endT=whenV?new Date(whenV).getTime():Date.now(); if(!isFinite(endT)) endT=Date.now();
+  var toM=function(d){ return UNITS==="metric" ? d*1000 : d*1609.344; };
+  var finish=function(rec){ var all=getWalks(); all.push(rec); if(putWalks(all)){ _openWalkMap[rec.id]=true; } renderWalks(); renderHomeIfVisible(); };
+  if(!sTxt && !eTxt && !_manPin.s && !_manPin.e){
+    if(mins<=0){ alert("Enter how many minutes the walk took, or type a start and end place."); return; }
+    var st=endT-mins*60000;
+    finish({ id:"w"+st.toString(36)+"m", start:st, end:endT, dist:Math.round(toM(dist)), by:by, dog:petName||"", pts:[], manual:true });
+    return;
+  }
+  if((!sTxt&&!_manPin.s)||(!eTxt&&!_manPin.e)){ manStatus("Enter both a start and an end (or tap Here).",true); return; }
+  manStatus("Finding the places&hellip;");
+  var resolve=function(txt,pin,cb){ if(pin) cb(null,{lat:pin.lat,lng:pin.lng,label:"My location"}); else manGeocode(txt,function(e,r){ cb(e,r); }); };
+  resolve(sTxt,_manPin.s,function(e1,A){
+    if(e1){ manStatus(e1==="offline"?"Couldn't look up the places &mdash; this needs internet. Tap Here to use your location, or log the walk by minutes only.":"Couldn't find \""+escapeHtml(sTxt)+"\". Try adding the city.",true); return; }
+    resolve(eTxt,_manPin.e,function(e2,B){
+      if(e2){ manStatus(e2==="offline"?"Couldn't look up the places &mdash; this needs internet.":"Couldn't find \""+escapeHtml(eTxt)+"\". Try adding the city.",true); return; }
+      manStatus("Drawing the walking route&hellip;");
+      manRoute(A,B,function(err,R){
+        var meters=dist>0?toM(dist):R.dist;
+        var m=mins>0?mins:Math.max(1,Math.round(meters/1.34/60));
+        var st=endT-m*60000;
+        finish({ id:"w"+st.toString(36)+"m", start:st, end:endT, dist:Math.round(meters), by:by, dog:petName||"", pts:R.pts, manual:true,
+                 from:(sTxt||A.label).slice(0,80), to:(eTxt||B.label).slice(0,80), straight:err?1:0 });
+        if(err) dlgInfo("Saved with a straight line","Couldn't get a walking route (offline or no path found), so the map shows a straight line between the two places and the distance is as-the-crow-flies.");
+      });
+    });
+  });
 }
 
 function deleteWalk(id){
@@ -7118,10 +7173,16 @@ function renderWalks(){
       +'<button class="save-btn" onclick="startWalk(\'\')">Start Walk</button>'
       +'<div class="usda-modal-toggle" onclick="var p=document.getElementById(\'manWalkBox\');p.style.display=p.style.display===\'block\'?\'none\':\'block\'">Log one by hand instead</div>'
       +'<div id="manWalkBox" style="display:none">'
-      +'<input id="manWalkMins" class="usda-key-input" type="number" min="1" inputmode="decimal" placeholder="Minutes">'
-      +'<input id="manWalkDist" class="usda-key-input" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Distance ('+(UNITS==="metric"?"km":"miles")+') — optional">'
+      +'<div class="usda-key-hint" style="margin:8px 0 4px">Type where the walk started and ended (a place, address or intersection) and the app finds the walking route and draws the map. Or tap Use my location for either one.</div>'
+      +'<div style="display:flex;gap:6px;align-items:center"><input id="manWalkS" class="usda-key-input" type="text" placeholder="Start (e.g. Montrose Dog Beach)" oninput="_manPin.s=null" style="flex:1;margin:0"><button class="dog-chip" onclick="manPinHere(\'s\')">&#128205; Here</button></div>'
+      +'<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input id="manWalkE" class="usda-key-input" type="text" placeholder="End (e.g. 1425 W Farwell Ave)" oninput="_manPin.e=null" style="flex:1;margin:0"><button class="dog-chip" onclick="manPinHere(\'e\')">&#128205; Here</button></div>'
+      +'<input id="manWalkWhen" class="usda-key-input" type="datetime-local" style="margin-top:6px">'
+      +'<div class="usda-key-hint" style="margin:0 0 2px">When it finished (leave blank for now)</div>'
+      +'<input id="manWalkMins" class="usda-key-input" type="number" min="1" inputmode="decimal" placeholder="Minutes (blank = estimated from the route)">'
+      +'<input id="manWalkDist" class="usda-key-input" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Distance ('+(UNITS==="metric"?"km":"miles")+') — optional, route is used if blank">'
       +'<input id="manWalkBy" class="usda-key-input" type="text" placeholder="Walked by (optional)">'
-      +'<button class="addins-btn" style="padding:10px 0;font-size:12px" onclick="saveManualWalk()">Save walk</button>'
+      +'<div class="usda-status" id="manWalkStatus"></div>'
+      +'<button class="addins-btn" style="padding:10px 0;font-size:12px" onclick="saveManualWalk()">Find route &amp; save walk</button>'
       +'</div>';
   }
   html+='</div>';
@@ -7174,6 +7235,7 @@ function buildWalkList(walkerView){
       +'<div class="walk-hist-sub">'+fmtDur(sec)+pace
       +(w.by?' · by '+escapeHtml(w.by):'')
       +(w.manual?' · logged by hand':'')+(w.imported?' · imported':'')+'</div>'
+      +((w.from&&w.to)?'<div class="walk-hist-sub">'+escapeHtml(w.from)+' &rarr; '+escapeHtml(w.to)+(w.straight?' <i>(straight line)</i>':'')+'</div>':'')
       +'<div class="walk-hist-actions">'
       +((w.pts&&w.pts.length>1)?'<span class="usda-modal-toggle" onclick="toggleWalkMap(\''+w.id+'\')">'+(_openWalkMap[w.id]?'Hide map':'Show map')+'</span>':'')
       +(walkerView?'<span class="usda-modal-toggle" onclick="sendWalkToOwner(\''+w.id+'\')">Send to owner</span><span class="usda-modal-toggle" onclick="copyWalkCode(\''+w.id+'\')">Copy code</span>':'')
